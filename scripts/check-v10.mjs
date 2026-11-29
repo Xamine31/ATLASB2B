@@ -5,7 +5,7 @@ const main=text('src/main.jsx'), search=text('src/SearchJourney.jsx'), finance=t
 const must=(s,v,where)=>{assert(s.includes(v),`${where}: ${v} missing`)};
 for(const v of ['<LanguageSwitcher/>','<RoleDashboard','<ApiStatus','NATBEDS','SearchJourney','booking_requests'])must(main,v,'main');
 for(const v of ['roomFilter','boardFilter','filteredResults','hotel_options_v7','/search/hotel/','submit_booking_with_guests_v8','À partir de'])must(search,v,'search');
-for(const v of ['Crédit dépensé','dmcFilter','wallet_summary_v7','booking_holds_v7'])must(finance,v,'finance');
+for(const v of ['Crédit dépensé','readAll','booking_holds_v7','Export CSV des règlements affichés'])must(finance,v,'finance');
 for(const v of ['Toutes les agences','Tous les DMC','Crédit dépensé','dmc_finance_summary_v10','bookings'])must(dashboard,v,'dashboard');
 for(const v of ['fr','en','ar','MutationObserver','document.documentElement.dir','natbeds-lang'])must(locale,v,'locales');
 for(const v of ['REVOKE ALL ON public.booking_requests','GRANT SELECT (id,agency_id','CREATE POLICY booking_read','is_approved_agency','dmc_finance_summary_v10'])must(sql,v,'migration');

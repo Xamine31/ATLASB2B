@@ -8,6 +8,8 @@ export default function RoleDashboard({profile,navigate,refresh,financeOnly=fals
  const role=profile.role;
  const [state,setState]=useState({loading:true,error:'',agencies:[],dmcs:[],hotels:[],bookings:[],entries:[],holds:[],payables:[],dmcFinance:null});
  const [agency,setAgency]=useState(''),[dmc,setDmc]=useState('');
+ const [liveRefresh,setLiveRefresh]=useState(0);
+ useEffect(()=>{const update=()=>setLiveRefresh(n=>n+1);const visible=()=>{if(document.visibilityState==='visible')update()};window.addEventListener('focus',update);document.addEventListener('visibilitychange',visible);const timer=setInterval(()=>{if(document.visibilityState==='visible')update()},30000);return()=>{window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',visible);clearInterval(timer)}},[]);
  useEffect(()=>{let active=true;(async()=>{try{
   const admin=role==='admin',isDmc=role==='dmc';
   const [h,b,a,d,e,holds,p,df]=await Promise.all([
@@ -22,7 +24,7 @@ export default function RoleDashboard({profile,navigate,refresh,financeOnly=fals
   ]);
   const data={hotels:val(h),bookings:val(b),agencies:val(a),dmcs:val(d),entries:val(e),holds:val(holds),payables:val(p),dmcFinance:df.error?null:df.data};
   if(active)setState({...data,loading:false,error:df.error&&isDmc?'Règlements DMC : migration V10 requise.':''});
- }catch(ex){if(active)setState(s=>({...s,loading:false,error:ex.message}))}})();return()=>{active=false}},[role,profile.dmc_id,profile.agency_id,refresh]);
+ }catch(ex){if(active)setState(s=>({...s,loading:false,error:ex.message}))}})();return()=>{active=false}},[role,profile.dmc_id,profile.agency_id,refresh,liveRefresh]);
  if(state.loading)return <div className="card form-card">Chargement des indicateurs…</div>;
  const {hotels,bookings,agencies,dmcs,entries,holds,payables}=state;
  const filtHotels=role==='admin'&&dmc?hotels.filter(h=>h.dmc_id===dmc):hotels;

@@ -1,3 +1,15 @@
+# NATBEDS Premium V10.1 — Correctifs finances, recherche et tarifs
+
+**Ce ZIP est un projet complet de mise à jour depuis NATBEDS V10.**
+
+Lire **`INSTALLATION_V10_1.md` avant de modifier GitHub ou Supabase**.
+
+La migration à exécuter sur une base ayant déjà la V10 est **`supabase/migration_v10_1_rates.sql` UNIQUEMENT**. Ne pas réexécuter `schema.sql` ni les migrations V5 à V10 existantes.
+
+Les tarifs et les portefeuilles sont des données de test ; aucune réservation fournisseur ou opération bancaire réelle n'est disponible.
+
+---
+
 # NATBEDS Premium V10 — B2B Travel Solutions
 
 React/Vite frontend hosted on GitHub Pages; Supabase Postgres/Auth/Storage for data. **TEST / DEMONSTRATION ONLY. No actual RateHawk credentials or banking integration is supplied.**

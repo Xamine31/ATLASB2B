@@ -76,3 +76,33 @@ label{color:#385372}.pill{background:#E9F0F7;color:#1B4E7C}.active-pill{backgrou
 .v7-mock{background:#FFF8E7;padding:16px;border:1px solid #F0D69A;border-radius:12px;margin:12px 0}.v7-mock p{font-size:12px;margin:7px 0;color:#805918}
 .v7-demo-foot{display:block;margin-top:14px}.v7-small-pill{background:#EEF4FA;color:#24547B}
 @media(max-width:850px){.sidebar{width:100%}.sidebar:after{display:none}.contract-grid{grid-template-columns:1fr}}
+
+/* NATBEDS V10.1 — recherche hôtelière : palette unique marine / orange. */
+.v7-journey{--search-navy:#173F68;--search-orange:#E47F32;--search-ink:#183854;--search-muted:#536A80;--search-border:#D8E4EE;--search-light:#F2F7FC;color:var(--search-ink)}
+.v7-journey .v7-intro{background:linear-gradient(112deg,#0E304F 0%,#173F68 60%,#235B86 100%);box-shadow:0 12px 30px #173F681C}
+.v7-journey .v7-intro .eyebrow,.v7-journey .v7-intro-icon{color:#FFB777}
+.v7-journey .v7-intro h2,.v7-journey .v7-detail-title h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
+.v7-journey .v7-intro p{color:#EAF3FA}
+.v7-journey .v7-searchbar,.v7-journey .v7-hotel-card,.v7-journey .v7-detail-hero,.v7-journey .v7-option{border-color:var(--search-border)}
+.v7-journey .v7-searchbar label,.v7-journey .v7-option,.v7-journey .v7-hotel-description h3,.v7-journey .v7-config-head h3{color:var(--search-ink)}
+.v7-journey .v7-hotel-price{background:var(--search-light);border-left-color:var(--search-border)}
+.v7-journey .v7-hotel-photo,.v7-journey .v7-no-photo,.v7-journey .v7-detail-cover,.v7-journey .v7-option-img{background:#E4EEF7;color:var(--search-navy)}
+.v7-journey .v7-no-photo{background:linear-gradient(125deg,#E1ECF5,#F7E5D4)}
+.v7-journey .v7-hotel-price>strong,.v7-journey .v7-option-money b,.v7-journey .v7-recap-total strong{color:var(--search-navy)}
+.v7-journey .v7-stars,.v7-journey .v7-card h3 svg,.v7-journey .v7-empty svg,.v7-journey .v7-radio{color:var(--search-orange)}
+.v7-journey .v7-list-head p,.v7-journey .v7-desc,.v7-journey .v7-location,.v7-journey .v7-detail-title p,.v7-journey .v7-help,.v7-journey .v7-option-name small,.v7-journey .v7-hotel-price>span{color:var(--search-muted)}
+.v7-journey .v7-small-pill{background:#EBF3F9;border-color:#CEE1F0;color:#194C73}
+.v7-journey .v7-option.selected{background:#FFF8F0;border-color:var(--search-orange);box-shadow:0 5px 16px #E47F3217}
+.v7-journey .v7-recap-total{background:#E9F3FA}
+.v7-journey .v7-recap-total span,.v7-journey .v7-recap-total small{color:#426A87}
+.v7-journey .v7-back{color:var(--search-navy)}
+.v7-journey .v7-hold-note{background:#EFF5FA;color:#244C6D}
+.v7-journey .v7-promo{background:#FFF7ED;border-color:#F0DEC9}
+.v7-journey .v7-promo b{color:#8D491E}
+.v7-journey .v7-promo small{color:#775943}
+.finance-filterbar .nat-fin-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;margin:10px 0 14px}
+.finance-filterbar .nat-fin-filters button{min-height:42px}
+.finance-filterbar h3{margin:0}
+.finance-space .fin-stats{margin-block:18px}
+@media(max-width:950px){.v7-journey .v7-hotel-price{border-left:0;border-top:1px solid var(--search-border)}}
+@media(max-width:660px){.finance-filterbar .nat-fin-filters{grid-template-columns:1fr}}

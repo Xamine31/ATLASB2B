@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const src=file=>fs.readFileSync(file,'utf8');
+const finance=src('src/FinancePanel.jsx'),styles=src('src/style.css'),workspace=src('src/HotelWorkspace.jsx'),excel=src('src/excel.js'),sql=src('supabase/migration_v10_1_rates.sql');
+for(const key of ['readAll','setInterval','visibilitychange','balanceHolds','matchesAgency','exportControl(payables)','URL.revokeObjectURL','document.body.appendChild'])assert(finance.includes(key),`Finance missing ${key}`);
+assert(!finance.includes("limit(100)"),'Do not cap booking aggregation to 100');
+assert(!finance.includes('wallet_summary_v7'),'Client should aggregate only from same filtered source in V10.1');
+assert(workspace.includes('allHotelRates(selected.id)'),'Paginated rate reads missing');
+assert(!workspace.includes('limit(2500)'),'Old 2500 rate limit still present');
+assert(excel.includes('Historique des tarifs')&&excel.includes('Contrôle export'),'Audit sheets missing');
+assert(excel.includes('entry?.hotel_promotion_periods?.length?period?.discount_percent'),'Promotion export must respect selected periods');
+assert(styles.includes('.v7-journey .v7-intro')&&styles.includes('v7-journey .v7-option.selected'),'Search theme missing');
+for(const key of ['FOR UPDATE','old_start','old_end','start_d-1','end_d+1','WITH ORDINALITY','room_types','hotel_promotions'])assert(sql.includes(key),`SQL import missing ${key}`);
+console.log('NATBEDS V10.1: finance, CSV, import tariff preservation, export, UI theme checks OK');

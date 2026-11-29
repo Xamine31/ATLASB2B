@@ -24,7 +24,7 @@ const BOARDS=['RO','BB','HB','FB','ALL IN'];
 const cellText=c=>{const v=c.value;return v==null?'':typeof v==='object'?(v.result??v.text??v.richText?.map(x=>x.text).join('')??'').toString().trim():String(v).trim()};
 const dateISO=(y,m,d)=>{const val=new Date(Date.UTC(y,m-1,d));if(val.getUTCMonth()!==m-1||val.getUTCDate()!==d)throw Error('Date invalide dans la grille');return val.toISOString().slice(0,10)};
 function dateRange(label,year){const m=label.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\s*\/\s*(\d{1,2})/);if(!m)throw Error('Période non reconnue : '+label);const [d1,mo1,d2,mo2]=m.slice(1).map(Number);let y1=year+(mo1<11?1:0),y2=year+(mo2<11?1:0);if(y2<y1||(y2===y1&&(mo2<mo1||(mo2===mo1&&d2<d1))))y2=y1+1;return [dateISO(y1,mo1,d1),dateISO(y2,mo2,d2)]}
-function percent(s){if(!s)return null;const normalized=String(s).trim().replace(/\s/g,'').replace(',','.');if(!normalized.endsWith('%'))throw Error(`Réduction invalide « ${s} » : utiliser -10%`);const n=Number(normalized.slice(0,-1));if(!Number.isFinite(n)||n>0||n< -100)throw Error('La réduction doit être entre -100% et 0%');return Math.abs(n)}
+function percent(s){if(s===null||s===undefined||s==='')return null;const normalized=String(s).trim().replace(/\s/g,'').replace(',','.');if(!normalized.endsWith('%'))throw Error(`Réduction invalide « ${s} » : utiliser -10%`);const n=Number(normalized.slice(0,-1));if(!Number.isFinite(n)||n>0||n< -100)throw Error('La réduction doit être entre -100% et 0%');return Math.abs(n)}
 export async function parseNatbeds(file,year){
  if(!Number.isInteger(Number(year))||year<2020||year>2100)throw Error('Année de saison invalide');
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const ws=wb.worksheets[0];
@@ -32,10 +32,13 @@ export async function parseNatbeds(file,year){
  const periods=[];for(let p=0;p<6;p++){const c=2+p*5;const dates=dateRange(cellText(ws.getCell(3,c)),Number(year));for(let j=0;j<5;j++)if(cellText(ws.getCell(4,c+j)).toUpperCase()!==BOARDS[j])throw Error('En-têtes de pension incorrects colonne '+(c+j));periods.push({c,dates})}
  const rates=[];for(let r=5;r<=14;r++){const room=cellText(ws.getCell(r,1)).toUpperCase().replace(/\s+/g,' ').trim();if(!room)continue;for(const p of periods)for(let j=0;j<5;j++){const s=cellText(ws.getCell(r,p.c+j));if(!s)continue;const n=Number(s.replace(/\s/g,'').replace(',','.'));if(!Number.isFinite(n)||n<0||n>100000)throw Error(`Tarif incorrect ligne ${r}, colonne ${p.c+j}`);rates.push({room_name:room,board:BOARDS[j],date_start:p.dates[0],date_end:p.dates[1],net_price:n})}}
  if(!rates.length)throw Error('Aucun prix trouvé. Le modèle Excel est-il rempli ?');
+ if(rates.length>3000)throw Error('Le fichier contient plus de 3 000 tarifs, limite de l’import Supabase.');
  const promotions=DEFAULT_PROMOS.map(p=>{const values=periods.map(period=>percent(cellText(ws.getCell(p.row,period.c))));const nonEmpty=values.filter(x=>x!==null);return {code:p.code,label:p.label,kind:p.kind,discount_percent:nonEmpty.length?nonEmpty[0]:0,periods:periods.filter((_,i)=>values[i]!==null).map((x)=>({date_start:x.dates[0],date_end:x.dates[1],discount_percent:values[periods.indexOf(x)]})),has_value:nonEmpty.length>0,variation:nonEmpty.some(x=>x!==nonEmpty[0])}});
  return {rates,promotions,periods:periods.map(p=>({date_start:p.dates[0],date_end:p.dates[1]})),rooms:[...new Set(rates.map(x=>x.room_name))]};
 }
 export async function exportRates(hotel,rows,year=new Date().getFullYear(),promotions=[]){
+ year=Number(year);if(!Number.isInteger(year)||year<2020||year>2100)throw Error('Année de grille incorrecte.');
+ if(!Array.isArray(rows)||!rows.length)throw Error('Aucun tarif à exporter.');
  const response=await fetch(`${import.meta.env.BASE_URL}modele_tarifs_natbeds.xlsx`);
  if(!response.ok)throw Error('Modèle de grille introuvable sur le site');
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());const ws=wb.worksheets[0];
@@ -52,7 +55,7 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
   const entry=promotions.find(p=>p.code===promo.code);
   for(let k=0;k<periods.length;k++){
    const [start,end]=periods[k];const period=entry?.hotel_promotion_periods?.find(x=>x.date_start===start&&x.date_end===end);
-   const value=period?.discount_percent??entry?.discount_percent;
+   const value=entry?.hotel_promotion_periods?.length?period?.discount_percent:entry?.discount_percent;
    ws.getCell(promo.row,periodCols[k]).value=value!=null&&Number(value)>0?`-${Number(value)}%`:null;
   }
  }
@@ -62,6 +65,15 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  full.columns=[{width:32},{width:22},{width:14},{width:18},{width:18},{width:19}];
  full.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
  full.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF082B55'}};
+ const review=wb.addWorksheet('Contrôle export');
+ review.addRow(['NATBEDS · Contrôle de grille tarifaire']);
+ review.addRow(['Hôtel',hotel]);review.addRow(['Année de départ',year]);
+ review.addRow(['Nombre total de lignes en base',rows.length]);
+ review.addRow(['Lignes de tarifs dans onglet détaillé',rows.length]);
+ review.addRow(['Important','La grille principale n’affiche que les tarifs dont les dates couvrent exactement une période du modèle. Toute autre période est conservée dans Historique des tarifs.']);
+ review.columns=[{width:37},{width:105}];
+ review.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
+ review.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF173F68'}};
  const buffer=await wb.xlsx.writeBuffer();const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  const a=document.createElement('a');a.href=url;a.download=`NATBEDS_tarifs_${hotel.replace(/[^a-z0-9]/gi,'_')}_${year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }

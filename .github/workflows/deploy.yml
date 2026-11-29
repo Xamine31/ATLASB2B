@@ -1,4 +1,4 @@
-name: Deploy NATBEDS V10 to GitHub Pages
+name: Deploy NATBEDS V10.1 to GitHub Pages
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           case "$VITE_SUPABASE_URL" in https://*) ;; *) echo "::error::VITE_SUPABASE_URL doit commencer par https://"; exit 1 ;; esac
           echo "Variables publiques detectees (valeurs masquees)."
       - name: Validate platform structure
-        run: npm run check:v7 && npm run check:v10
+        run: npm run check:v6 && npm run check:v7 && npm run check:v10 && npm run check:v10-1
       - name: Build
         run: npm run build
         env:

@@ -1,60 +1,102 @@
-import React,{useEffect,useState} from 'react';
-import {Wallet,ArrowDownLeft,ArrowUpRight,CheckCircle2,Landmark,Plus,FileDown,AlertTriangle,RefreshCw} from 'lucide-react';
+import React,{useEffect,useMemo,useState,useCallback,useRef} from 'react';
+import {Wallet,FileDown,AlertTriangle,RefreshCw,Plus} from 'lucide-react';
 import {supabase,euro} from './supabase';
-const unwrap=async p=>{const {data,error}=await p;if(error)throw Error(error.message);return data};
+
+const read=async q=>{const {data,error}=await q;if(error)throw Error(error.message);return data||[]};
+// PostgREST limits responses to 1,000 rows by default. Page to avoid financial totals silently truncating.
+async function readAll(table,columns='*',order='created_at'){
+ const result=[];for(let from=0;from<50000;from+=500){
+  const query=supabase.from(table).select(columns).order(order,{ascending:false}).range(from,from+499);
+  const rows=await read(query);result.push(...rows);if(rows.length<500)return result;
+ }throw Error(`Trop de données dans ${table} pour garantir un total fiable.`);
+}
+const sum=(items,key='amount_eur')=>items.reduce((acc,item)=>acc+Number(item[key]||0),0);
 const short=s=>s?.slice(0,8)||'—';
-const txt=n=>Number(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const date=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
-function CsvBtn({rows}){function download(){const data=[['Référence','Bénéficiaire','Type','Montant EUR','Échéance','Statut'],...rows.map(x=>[x.reference,x.beneficiary_name,x.beneficiary_type,x.amount_eur,x.due_date||'',x.status])];const csv='\uFEFF'+data.map(a=>a.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='NATBEDS-reglements-controle.csv';link.click();URL.revokeObjectURL(url)}return <button onClick={download}><FileDown size={16}/> Export CSV (liste de contrôle)</button>}
+const date=s=>s?new Date(s).toLocaleDateString('fr-FR'):'—';
+const csvEscape=value=>{
+ let v=String(value??'');
+ // Protect spreadsheets from CSV formula injection for untrusted supplier references/names.
+ if(!/^-?\d+(?:\.\d+)?$/.test(v)&&/^[\s]*[=+@\-]/.test(v))v="'"+v;
+ return '"'+v.replaceAll('"','""')+'"';
+};
+function exportControl(rows){
+ if(!rows.length)throw Error('Aucun règlement ne correspond aux filtres sélectionnés.');
+ const header=['Référence','Bénéficiaire','Type','Montant EUR','Échéance','Statut','Dossier','Référence bancaire'];
+ const data=[header,...rows.map(p=>[p.reference,p.beneficiary_name,p.beneficiary_type,Number(p.amount_eur).toFixed(2),p.due_date||'',p.status,p.booking_id||'',p.bank_reference||''])];
+ const content='\uFEFF'+data.map(line=>line.map(csvEscape).join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='NATBEDS_reglements_controle.csv';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+const defaults={entries:[],holds:[],requests:[],payables:[],agencies:[],dmcs:[],bookings:[],audit:[]};
 export default function FinancePanel({profile,navigate,notify,fail}){
- const admin=profile.role==='admin';const [walletSummary,setWalletSummary]=useState(null),[holds,setHolds]=useState([]),[rows,setRows]=useState([]),[entries,setEntries]=useState([]),[requests,setRequests]=useState([]),[payables,setPayables]=useState([]),[agencies,setAgencies]=useState([]),[bookings,setBookings]=useState([]),[audit,setAudit]=useState([]),[busy,setBusy]=useState(false);
- const [amount,setAmount]=useState('1000'),[reference,setReference]=useState(''),[agency,setAgency]=useState(''),[adjustAmount,setAdjustAmount]=useState(''),[kind,setKind]=useState('manual_adjustment'),[note,setNote]=useState(''),[booking,setBooking]=useState('');
- const [dmcFilter,setDmcFilter]=useState(''),[dmcList,setDmcList]=useState([]);
- const [beneficiary,setBeneficiary]=useState(''),[btype,setBtype]=useState('dmc'),[payAmount,setPayAmount]=useState(''),[payRef,setPayRef]=useState(''),[due,setDue]=useState('');
- async function load(){try{const [r,e,p,a,b,au]=await Promise.all([
-  unwrap(supabase.from('wallet_topup_requests').select('*').order('created_at',{ascending:false})),
-  unwrap(supabase.from('wallet_entries').select('*').order('created_at',{ascending:false})),
-  admin?unwrap(supabase.from('supplier_payables').select('*').order('created_at',{ascending:false})):Promise.resolve([]),
-  admin?unwrap(supabase.from('agencies').select('id,name').order('name')):Promise.resolve([]),
-  admin?unwrap(supabase.from('booking_requests').select('id,agency_id,total_eur,status').order('created_at',{ascending:false}).limit(100)):Promise.resolve([]),
-  admin?unwrap(supabase.from('finance_audit').select('*').order('created_at',{ascending:false}).limit(50)):Promise.resolve([])
- ]);setRequests(r);setEntries(e);setPayables(p);setAgencies(a);setBookings(b);setAudit(au);
- }catch(ex){fail(ex)}}
- useEffect(()=>{load();if(admin)supabase.from('dmcs').select('id,name').order('name').then(({data})=>setDmcList(data||[]))},[profile.id]);
- useEffect(()=>{const target=admin?agency:null;Promise.all([admin&&!target?Promise.resolve([]):unwrap(supabase.rpc('wallet_summary_v7',{p_agency:target})),unwrap(supabase.from('booking_holds_v7').select('booking_id,amount_eur,state,created_at').eq('state','active').order('created_at',{ascending:false}))]).then(([summary,h])=>{setWalletSummary(summary[0]||null);setHolds(h)}).catch(fail)},[agency,admin,profile.agency_id,entries]);
- const run=async(fn)=>{setBusy(true);try{await fn();await load();notify('Action enregistrée. Aucun mouvement bancaire réel.')}catch(ex){fail(ex)}finally{setBusy(false)}};
- const current=admin&&agency?entries.filter(e=>e.agency_id===agency):entries;
- const total=admin&&!agency?entries.reduce((s,e)=>s+Number(e.amount_eur),0):walletSummary?Number(walletSummary.ledger_eur):current.reduce((s,e)=>s+Number(e.amount_eur),0);
- const blocked=admin&&!agency?holds.filter(h=>h.state==='active').reduce((n,h)=>n+Number(h.amount_eur),0):walletSummary?Number(walletSummary.blocked_eur):0;const spendable=admin&&!agency?total-blocked:walletSummary?Number(walletSummary.available_eur):total;
- const spent=current.filter(e=>e.entry_type==='booking_debit').reduce((n,e)=>n+Math.abs(Number(e.amount_eur)||0),0);const allSpent=entries.filter(e=>e.entry_type==='booking_debit').reduce((n,e)=>n+Math.abs(Number(e.amount_eur)||0),0);
- 
- const pending=requests.filter(x=>x.status==='pending');const debt=payables.filter(x=>(!dmcFilter||x.beneficiary_name===dmcFilter)&&(x.status==='draft'||x.status==='approved')).reduce((s,p)=>s+Number(p.amount_eur),0);
- const submitTopup=e=>{e.preventDefault();run(async()=>{await unwrap(supabase.from('wallet_topup_requests').insert({agency_id:profile.agency_id,amount_eur:Number(amount),transfer_reference:reference.trim()}));setReference('')})};
- const approve=(id,yes)=>run(()=>unwrap(supabase.rpc('admin_review_topup',{p_request:id,p_approve:yes})));
- const submitAdjustment=e=>{e.preventDefault();run(()=>unwrap(supabase.rpc('admin_wallet_entry',{p_agency:agency,p_amount:Number(adjustAmount),p_kind:kind,p_note:note,p_booking:booking||null})))};
- const submitPayable=e=>{e.preventDefault();run(async()=>{await unwrap(supabase.rpc('admin_create_payable',{p_beneficiary:beneficiary,p_type:btype,p_amount:Number(payAmount),p_reference:payRef,p_due:due||null,p_booking:null}));setBeneficiary('');setPayAmount('');setPayRef('')})};
- const changePayable=(r,action)=>{let ref=null;if(action==='paid'){ref=window.prompt('Référence du virement réellement constaté (simulation de suivi uniquement) :');if(!ref)return}run(()=>unwrap(supabase.rpc('admin_payable_action',{p_id:r.id,p_action:action,p_bank_ref:ref})))};
+ const admin=profile.role==='admin';
+ const failRef=useRef(fail);failRef.current=fail;
+ const [data,setData]=useState(defaults),[loading,setLoading]=useState(true),[error,setError]=useState(''),[updated,setUpdated]=useState(null);
+ const [agency,setAgency]=useState(''),[dmc,setDmc]=useState(''),[status,setStatus]=useState(''),[period,setPeriod]=useState('');
+ const load=useCallback(async()=>{
+  try{
+   const [entries,holds,requests,payables,agencies,dmcs,bookings,audit]=await Promise.all([
+    readAll('wallet_entries'),readAll('booking_holds_v7'),readAll('wallet_topup_requests'),
+    admin?readAll('supplier_payables'):Promise.resolve([]),
+    admin?readAll('agencies','id,name','name'):Promise.resolve([]),
+    admin?readAll('dmcs','id,name','name'):Promise.resolve([]),
+    admin?readAll('booking_requests','id,agency_id,hotel_id,status,total_eur,created_at'):Promise.resolve([]),
+    admin?readAll('finance_audit'):Promise.resolve([])
+   ]);
+   setData({entries,holds,requests,payables,agencies,dmcs,bookings,audit});setUpdated(new Date());setError('');
+  }catch(ex){setError(ex.message);failRef.current?.(ex)}finally{setLoading(false)}
+ },[admin,profile.id]);
+ useEffect(()=>{
+  load();
+  const onFocus=()=>load();const onVisibility=()=>{if(document.visibilityState==='visible')load()};
+  window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVisibility);
+  const timer=setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
+  return()=>{clearInterval(timer);window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVisibility)};
+ },[load]);
+ const bookingMap=useMemo(()=>new Map(data.bookings.map(b=>[b.id,b])),[data.bookings]);
+ const inPeriod=x=>{if(!period)return true;const d=x.created_at?new Date(x.created_at):null;if(!d)return true;const now=new Date();return period==='month'?(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()):period==='year'?d.getFullYear()===now.getFullYear():true};
+ const matchesAgency=x=>!admin||!agency||x.agency_id===agency;
+ const bookingsByDmc=useMemo(()=>{
+  if(!admin||!dmc)return null;
+  // DMC payouts are linked through the supplier beneficiary name. Filtering by partner applies only to partner rows.
+  const name=data.dmcs.find(x=>x.id===dmc)?.name;
+  return name||null;
+ },[admin,dmc,data.dmcs]);
+ const entries=data.entries.filter(x=>matchesAgency(x)&&inPeriod(x));
+ const holds=data.holds.filter(x=>x.state==='active'&&matchesAgency(x));
+ const requests=data.requests.filter(x=>matchesAgency(x)&&inPeriod(x));
+ const payables=data.payables.filter(p=>(!bookingsByDmc||(p.beneficiary_type==='dmc'&&p.beneficiary_name===bookingsByDmc))&&(!agency||(p.booking_id&&bookingMap.get(p.booking_id)?.agency_id===agency))&&inPeriod(p)&&(!status||p.status===status));
+ const ledger=sum(entries),blocked=sum(holds),spent=sum(entries.filter(e=>e.entry_type==='booking_debit'))*-1;
+ const refunds=sum(entries.filter(e=>e.entry_type==='refund'));
+ const pending=requests.filter(r=>r.status==='pending');
+ const debt=sum(payables.filter(p=>['draft','approved'].includes(p.status)));
+ // The balance is a lifetime state; period filters only affect *activity* counters, not account credit.
+ const balanceEntries=data.entries.filter(matchesAgency);
+ const balanceHolds=data.holds.filter(x=>x.state==='active'&&matchesAgency(x));
+ const balance=sum(balanceEntries),reserved=sum(balanceHolds),available=balance-reserved;
+ const reset=()=>{setAgency('');setDmc('');setPeriod('');setStatus('')};
  return <div className="finance-space">
- <div className="finance-banner"><div><span className="eyebrow">CENTRE FINANCIER · MODE TEST</span><h2>{admin?'Contrôle de trésorerie':'Mon compte prépayé'}</h2><p>{admin?'Chaque crédit, débit et règlement est soumis à une action de l’administration.':'Déclarez vos virements et consultez les opérations validées par NATBEDS.'}</p></div><Landmark size={42}/></div>
- <div className="alert info"><AlertTriangle size={17}/> Mode démonstration : aucun virement n'est lancé, aucun crédit n'est automatiquement attribué. Les écritures ci-dessous sont des données de test.</div>
- <div className="fin-stats">
-   <div className="fin-stat"><span>Crédit disponible</span><strong>{euro(spendable)}</strong><small>Solde comptabilisé : {euro(total)}</small></div><div className="fin-stat"><span>Crédit bloqué</span><strong>{euro(blocked)}</strong><small>Réservations en attente</small></div>
-   <div className="fin-stat"><span>Crédit dépensé</span><strong>{euro(admin&&!agency?allSpent:spent)}</strong><small>Débits confirmés, hors remboursements</small></div><div className="fin-stat"><span>Demandes en attente</span><strong>{admin?pending.length:requests.filter(x=>x.status==='pending').length}</strong><small>Virements à vérifier</small></div>
-   {admin&&<div className="fin-stat"><span>Fournisseurs à régler</span><strong>{euro(debt)}</strong><small>Hors règlements annulés ou payés</small></div>}
- </div>
- {admin&&<div className="card"><h3>Consulter les comptes agences</h3><label>Agence<select value={agency} onChange={e=>setAgency(e.target.value)}><option value="">Toutes les agences (totaux consolidés)</option>{agencies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>DMC (filtre règlements)<select value={dmcFilter} onChange={e=>setDmcFilter(e.target.value)}><option value="">Tous les DMC</option>{dmcList.map(d=><option key={d.id} value={d.name}>{d.name}</option>)}</select></label><p className="muted">Les indicateurs respectent le filtre agence.  Les soldes ne proviennent que des écritures validées par l’admin.</p></div>}
- <div className="finance-grid">
-  {!admin&&<div className="card"><h3>Rechargements</h3><p>Déclarez un virement bancaire à vérifier par l’administrateur.</p><button className="primary" onClick={()=>navigate('/finance/topup')}><Plus size={16}/> Nouvelle demande de rechargement</button></div>}
-  {admin&&<div className="card"><h3><CheckCircle2 size={19}/> Rechargements à valider</h3><p>Ne valide un montant qu'après vérification sur le compte bancaire réel.</p>{pending.length?pending.map(r=><div className="fin-line" key={r.id}><div><b>{agencies.find(a=>a.id===r.agency_id)?.name||short(r.agency_id)}</b><small>{r.transfer_reference} · {date(r.created_at)}</small></div><strong>{euro(r.amount_eur)}</strong><div className="actions"><button className="outline-btn" onClick={()=>navigate(`/finance/topups/${r.id}`)}>Étudier la demande ›</button></div></div>):<p className="muted">Aucune demande en attente.</p>}</div>}
-  {admin&&<div className="card"><h3>Écritures exceptionnelles</h3><p>Les débits de réservation sont réalisés par les fonctions sécurisées lors de la confirmation.</p><button className="outline-btn" onClick={()=>navigate('/finance/adjustment')}><Plus size={16}/> Enregistrer une écriture</button></div>}
- </div>
- <div className="card"><h3>Réservations avec crédit bloqué</h3><div className="table-scroll"><table><thead><tr><th>Dossier</th><th>Création</th><th>Montant réservé</th><th>Statut</th></tr></thead><tbody>{holds.filter(h=>!admin||bookings.some(b=>b.id===h.booking_id&&b.agency_id===agency)).map(h=><tr key={h.booking_id}><td>{short(h.booking_id)}</td><td>{date(h.created_at)}</td><td>{euro(h.amount_eur)}</td><td><span className="pill">En attente de confirmation</span></td></tr>)}</tbody></table></div>{!holds.filter(h=>!admin||bookings.some(b=>b.id===h.booking_id&&b.agency_id===agency)).length&&<p className="muted">Aucun montant bloqué.</p>}</div>
- <div className="card"><h3>Historique des rechargements</h3><div className="table-scroll"><table><thead><tr><th>Date</th><th>Agence</th><th>Référence</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{requests.map(r=><tr key={r.id}><td>{date(r.created_at)}</td><td>{admin?agencies.find(a=>a.id===r.agency_id)?.name||short(r.agency_id):'Mon agence'}</td><td>{r.transfer_reference}</td><td>{euro(r.amount_eur)}</td><td><span className={'pill '+(r.status==='approved'?'active-pill':'')}>{r.status==='approved'?'Validé':r.status==='rejected'?'Refusé':'En attente'}</span></td></tr>)}</tbody></table></div>{!requests.length&&<p className="muted">Aucun rechargement.</p>}</div>
- <div className="card"><h3>Journal des mouvements de crédit</h3><div className="table-scroll"><table><thead><tr><th>Date</th><th>Opération</th><th>Justificatif</th><th>Montant</th></tr></thead><tbody>{current.map(r=><tr key={r.id}><td>{date(r.created_at)}</td><td>{r.entry_type}</td><td>{r.note}</td><td className={Number(r.amount_eur)>=0?'positive':'negative'}>{Number(r.amount_eur)>0?'+':''}{euro(r.amount_eur)}</td></tr>)}</tbody></table></div>{!current.length&&<p className="muted">Aucune écriture validée.</p>}</div>
- {admin&&<>
-  <div className="card"><h3>Préparer un règlement fournisseur</h3><p>Chaque règlement doit être autorisé, puis rapproché avec le virement externe.</p><button className="primary" onClick={()=>navigate('/finance/payable')}><Plus size={16}/> Nouveau règlement</button></div>
-  <div className="card"><div className="row-between"><div><h3>Règlements fournisseurs</h3><p>Préparation → Validation admin → Confirmation après virement externe.</p></div><CsvBtn rows={payables.filter(p=>p.status==='approved')}/></div><div className="table-scroll"><table><thead><tr><th>Bénéficiaire</th><th>Référence</th><th>Montant</th><th>État</th><th>Actions</th></tr></thead><tbody>{payables.filter(x=>!dmcFilter||x.beneficiary_name===dmcFilter).map(p=><tr key={p.id}><td><b>{p.beneficiary_name}</b><small>{p.beneficiary_type} · échéance {date(p.due_date)}</small></td><td>{p.reference}</td><td>{euro(p.amount_eur)}</td><td><span className={'pill '+(p.status==='paid'?'active-pill':'')}>{p.status}</span></td><td><div className="actions"><button className="outline-btn" onClick={()=>navigate(`/finance/payables/${p.id}`)}>Ouvrir le dossier ›</button></div></td></tr>)}</tbody></table></div>{!payables.length&&<p className="muted">Aucun règlement préparé.</p>}<p className="muted">Export CSV = liste de contrôle, pas un fichier SEPA pain.001. Aucun rapprochement automatique ni connexion bancaire.</p></div>
-  <div className="card"><h3>Journal d’audit financier</h3>{audit.map(a=><div className="fin-line" key={a.id}><b>{a.event}</b><small>{date(a.created_at)} · {short(a.entity_id)}</small></div>)}{!audit.length&&<p className="muted">Aucune opération.</p>}</div>
- </>}
- </div>
+  <div className="finance-banner"><div><span className="eyebrow">FINANCES · SUIVI</span><h2>{admin?'Centre financier':'Mon portefeuille'}</h2><p>{admin?'Vue consolidée des agences et règlements, avec contrôles par partenaire.':'Crédit, rechargements et débits de vos réservations.'}</p></div><Wallet size={38}/></div>
+  <div className="alert info"><AlertTriangle size={17}/> Environnement de démonstration : aucun virement bancaire réel.</div>
+  <div className="card finance-filterbar"><div className="row-between"><h3>Filtres et actualisation</h3><button type="button" className="outline-btn" onClick={load} disabled={loading}><RefreshCw size={16}/> Actualiser</button></div>
+   <div className="nat-fin-filters">
+    {admin&&<label>Agence<select value={agency} onChange={e=>setAgency(e.target.value)}><option value="">Toutes les agences</option>{data.agencies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
+    {admin&&<label>DMC (règlements)<select value={dmc} onChange={e=>setDmc(e.target.value)}><option value="">Tous les DMC</option>{data.dmcs.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+    <label>Période d'activité<select value={period} onChange={e=>setPeriod(e.target.value)}><option value="">Toutes les dates</option><option value="month">Ce mois-ci</option><option value="year">Cette année</option></select></label>
+    {admin&&<label>Statut règlement<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tous</option>{['draft','approved','paid','cancelled'].map(v=><option value={v} key={v}>{v}</option>)}</select></label>}
+    <button className="outline-btn" onClick={reset}>Effacer</button>
+   </div>
+   <small className="muted">Dernière actualisation : {updated?.toLocaleTimeString('fr-FR')||'—'}. Les soldes sont calculés sur l'ensemble de l'historique ; les filtres de période concernent uniquement l'activité.</small>
+   {error&&<p role="alert" className="alert info">Impossible de garantir des totaux exacts : {error}</p>}
+  </div>
+  {loading?<div className="card">Chargement des données financières…</div>:error?<div className="card">Données incomplètes : consultez les droits Supabase et réessayez.</div>:<>
+   <div className="fin-stats"><div className="fin-stat"><span>Crédit disponible</span><strong>{euro(available)}</strong><small>Solde {euro(balance)}</small></div><div className="fin-stat"><span>Crédit bloqué</span><strong>{euro(reserved)}</strong></div><div className="fin-stat"><span>Crédit dépensé (période)</span><strong>{euro(spent)}</strong><small>Remboursements séparés : {euro(refunds)}</small></div><div className="fin-stat"><span>Rechargements en attente</span><strong>{pending.length}</strong></div>{admin&&<div className="fin-stat"><span>Fournisseurs à régler</span><strong>{euro(debt)}</strong></div>}</div>
+   {!admin&&<div className="card"><h3>Recharger mon crédit</h3><p>Déclarez un virement pour validation administrative.</p><button className="primary" onClick={()=>navigate('/finance/topup')}><Plus size={16}/> Demander un rechargement</button></div>}
+   {admin&&<div className="card"><h3>Actions administrateur</h3><div className="actions"><button className="outline-btn" onClick={()=>navigate('/finance/adjustment')}>Écriture manuelle</button><button className="primary" onClick={()=>navigate('/finance/payable')}>Préparer un règlement</button></div>{pending.map(r=><div className="fin-line" key={r.id}><span>{data.agencies.find(a=>a.id===r.agency_id)?.name||short(r.agency_id)} · {euro(r.amount_eur)}</span><button className="outline-btn" onClick={()=>navigate(`/finance/topups/${r.id}`)}>Étudier</button></div>)}</div>}
+   <div className="card"><h3>Crédits bloqués ({holds.length})</h3><div className="table-scroll"><table><thead><tr><th>Réservation</th><th>Agence</th><th>Date</th><th>Montant</th></tr></thead><tbody>{holds.map(h=><tr key={h.booking_id}><td>{short(h.booking_id)}</td><td>{data.agencies.find(a=>a.id===h.agency_id)?.name||'Mon agence'}</td><td>{date(h.created_at)}</td><td>{euro(h.amount_eur)}</td></tr>)}</tbody></table></div>{!holds.length&&<p className="muted">Aucun blocage actif.</p>}</div>
+   <div className="card"><h3>Rechargements ({requests.length})</h3><div className="table-scroll"><table><thead><tr><th>Date</th><th>Agence</th><th>Référence</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{requests.map(r=><tr key={r.id}><td>{date(r.created_at)}</td><td>{data.agencies.find(a=>a.id===r.agency_id)?.name||'Mon agence'}</td><td>{r.transfer_reference}</td><td>{euro(r.amount_eur)}</td><td>{r.status}</td></tr>)}</tbody></table></div></div>
+   <div className="card"><h3>Journal du portefeuille ({entries.length})</h3><div className="table-scroll"><table><thead><tr><th>Date</th><th>Opération</th><th>Note</th><th>Montant</th></tr></thead><tbody>{entries.map(e=><tr key={e.id}><td>{date(e.created_at)}</td><td>{e.entry_type}</td><td>{e.note}</td><td>{euro(e.amount_eur)}</td></tr>)}</tbody></table></div></div>
+   {admin&&<><div className="card"><div className="row-between"><h3>Règlements fournisseurs ({payables.length})</h3><button className="outline-btn" disabled={!payables.length} onClick={()=>{try{exportControl(payables)}catch(ex){fail(ex)}}}><FileDown size={16}/> Export CSV des règlements affichés</button></div><div className="table-scroll"><table><thead><tr><th>Bénéficiaire</th><th>Référence</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead><tbody>{payables.map(p=><tr key={p.id}><td>{p.beneficiary_name}</td><td>{p.reference}</td><td>{euro(p.amount_eur)}</td><td>{p.status}</td><td><button className="outline-btn" onClick={()=>navigate(`/finance/payables/${p.id}`)}>Ouvrir</button></td></tr>)}</tbody></table></div>{!payables.length&&<p className="muted">Aucun règlement pour les filtres sélectionnés.</p>}<p className="muted">CSV de suivi uniquement, jamais un fichier d'ordre bancaire.</p></div></>}
+  </>}
+ </div>;
 }
