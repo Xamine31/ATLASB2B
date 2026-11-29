@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const text=p=>fs.readFileSync(p,'utf8');
+const main=text('src/main.jsx'), search=text('src/SearchJourney.jsx'), finance=text('src/FinancePanel.jsx'),sql=text('supabase/migration_v10_natbeds.sql'),dashboard=text('src/RoleDashboard.jsx'),locale=text('src/i18n.jsx');
+const must=(s,v,where)=>{assert(s.includes(v),`${where}: ${v} missing`)};
+for(const v of ['<LanguageSwitcher/>','<RoleDashboard','<ApiStatus','NATBEDS','SearchJourney','booking_requests'])must(main,v,'main');
+for(const v of ['roomFilter','boardFilter','filteredResults','hotel_options_v7','/search/hotel/','submit_booking_with_guests_v8','À partir de'])must(search,v,'search');
+for(const v of ['Crédit dépensé','dmcFilter','wallet_summary_v7','booking_holds_v7'])must(finance,v,'finance');
+for(const v of ['Toutes les agences','Tous les DMC','Crédit dépensé','dmc_finance_summary_v10','bookings'])must(dashboard,v,'dashboard');
+for(const v of ['fr','en','ar','MutationObserver','document.documentElement.dir','natbeds-lang'])must(locale,v,'locales');
+for(const v of ['REVOKE ALL ON public.booking_requests','GRANT SELECT (id,agency_id','CREATE POLICY booking_read','is_approved_agency','dmc_finance_summary_v10'])must(sql,v,'migration');
+assert(!/select\([^)]*net_total_eur/.test(main),'Frontend must not read supplier net price');
+assert(!main.includes("['ratehawk','RateHawk simulé'"),'Simulator navigation still active');
+assert(!main.includes("['suppliers','Fournisseurs API'"),'Supplier management navigation still active');
+assert(!search.includes('demo_ratehawk_resolve_v8'),'Simulator booking calls still active');
+for(const f of ['public/natbeds-logo.png','public/modele_tarifs_natbeds.xlsx','public/exemple_tarifs_fictifs.xlsx','src/ApiStatus.jsx','supabase/migration_v10_natbeds.sql'])assert(fs.statSync(f).size>500,`Missing or empty ${f}`);
+console.log('NATBEDS V10: structural, roles, booking permissions, finance, search, locales, Excel, API status: OK');

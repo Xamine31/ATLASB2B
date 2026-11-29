@@ -63,5 +63,5 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  full.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
  full.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF082B55'}};
  const buffer=await wb.xlsx.writeBuffer();const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
- const a=document.createElement('a');a.href=url;a.download=`netbeds_tarifs_${hotel.replace(/[^a-z0-9]/gi,'_')}_${year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const a=document.createElement('a');a.href=url;a.download=`NATBEDS_tarifs_${hotel.replace(/[^a-z0-9]/gi,'_')}_${year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }

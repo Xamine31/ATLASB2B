@@ -1,4 +1,4 @@
-name: Deploy Netbeds V9 to GitHub Pages
+name: Deploy NATBEDS V10 to GitHub Pages
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: netbeds-pages
+  group: natbeds-pages
   cancel-in-progress: true
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
           case "$VITE_SUPABASE_URL" in https://*) ;; *) echo "::error::VITE_SUPABASE_URL doit commencer par https://"; exit 1 ;; esac
           echo "Variables publiques detectees (valeurs masquees)."
       - name: Validate platform structure
-        run: npm run check:v7 && npm run check:v8 && npm run check:v9
+        run: npm run check:v7 && npm run check:v10
       - name: Build
         run: npm run build
         env:
