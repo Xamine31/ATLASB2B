@@ -1,3 +1,11 @@
+# NATBEDS Premium V10.3 — Stabilisation
+
+Voir **INSTALLATION_V10_3.md** pour la mise à jour depuis V10.2 et **CHANGEMENTS_V10_3.md** pour les changements.
+
+**Aucune nouvelle migration SQL requise** si V10.2 est déjà installée. Les modèles Excel, le workflow GitHub Pages et Supabase sont conservés.
+
+---
+
 # NATBEDS Premium V10.1 — Correctifs finances, recherche et tarifs
 
 **Ce ZIP est un projet complet de mise à jour depuis NATBEDS V10.**
