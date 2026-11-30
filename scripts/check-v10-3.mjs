@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import ts from '/opt/nvm/versions/node/v22.16.0/lib/node_modules/typescript/lib/typescript.js';
+import ts from 'typescript';
 const expected=['src/main.jsx','src/SearchJourney.jsx','src/FinancePanel.jsx','src/excel.js','src/v9.css'];
 for(const f of expected)if(!fs.existsSync(f))throw Error(`Missing ${f}`);
 for(const file of fs.readdirSync('src').filter(x=>/\.(jsx?|tsx?)$/.test(x))){
