@@ -1,3 +1,11 @@
+# NATBEDS Premium V10.4 — Galeries photos et fiches chambres
+
+**Nouvelle migration requise :** `supabase/migration_v10_4_galeries.sql`. Lire `INSTALLATION_V10_4.md`.
+
+Les hôtels et chambres peuvent maintenant comporter plusieurs photos et chaque type de chambre possède sa propre fiche. Les champs photo existants et l’import/export Excel sont conservés. Une correction CSS limite les débordements du formulaire de réservation sur mobile.
+
+---
+
 # NATBEDS Premium V10.3 — Stabilisation
 
 Voir **INSTALLATION_V10_3.md** pour la mise à jour depuis V10.2 et **CHANGEMENTS_V10_3.md** pour les changements.

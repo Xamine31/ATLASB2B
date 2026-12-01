@@ -1,7 +1,7 @@
 {
-  "name": "natbeds-premium-v10-3",
+  "name": "natbeds-premium-v10-4",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -12,7 +12,8 @@
     "check:v7": "node scripts/check-v7.mjs",
     "check:v10": "node scripts/check-v10.mjs",
     "check:v10-1": "node scripts/check-v10-1.mjs",
-    "check:v10-3": "node scripts/check-v10-3.mjs"
+    "check:v10-3": "node scripts/check-v10-3.mjs",
+    "check:v10-4": "node scripts/check-v10-4.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",

@@ -156,3 +156,44 @@ body{background:var(--cream);color:var(--ink)}
 @media(max-width:550px){.nat-room-picker{grid-template-columns:1fr}.nat-board-choice{flex-wrap:wrap}.nat-steps{padding:14px!important}}
 
 .nat-auth-brand img{max-width:min(280px,100%);height:auto;max-height:180px;object-fit:contain}
+
+/* NATBEDS V10.4 — Galeries, fiches chambres et formulaire responsive */
+.nat-gallery,.nat-public-gallery,.nat-room-detail,.nat-public-room-detail{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.nat-gallery{margin-top:24px;padding-top:18px;border-top:1px solid #e4e9ef}
+.nat-gallery-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.nat-gallery-head h3{margin:0 0 6px}
+.nat-gallery-head p{margin:0;font-size:.86rem;color:#536579}
+.nat-upload{position:relative;cursor:pointer;white-space:normal}
+.nat-upload input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.nat-gallery-grid,.nat-public-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;min-width:0}
+.nat-gallery-item{border:1px solid #e1e8f0;border-radius:12px;min-width:0;overflow:hidden;background:#fff}
+.nat-gallery-item img,.nat-public-gallery-grid img{display:block;width:100%;height:145px;object-fit:cover}
+.nat-gallery-tools{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;min-width:0}
+.nat-gallery-tools button{font-size:.77rem;white-space:normal;overflow-wrap:anywhere;padding:7px}
+.nat-cover-label{font-size:.75rem;color:#17543b;font-weight:700}
+.nat-empty-gallery{grid-column:1/-1;color:#667789}
+.nat-room-list{display:grid;gap:10px;margin:16px 0}
+.nat-room-list-item{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-width:0;max-width:100%;padding:12px;border:1px solid #dde5ee;background:white;border-radius:13px;color:#14375b;cursor:pointer}
+.nat-room-list-item:hover,.nat-room-list-item:focus-visible{border-color:#e47f32;box-shadow:0 0 0 2px #e47f3220}
+.nat-room-list-image{width:72px;height:64px;flex:0 0 72px;display:grid;place-items:center;overflow:hidden;background:#eef3f8;border-radius:9px}
+.nat-room-list-image img{width:100%;height:100%;object-fit:cover}
+.nat-room-list-text{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.nat-room-list-text small{color:#657589}
+.nat-room-detail>.v7-back,.nat-public-room-detail>.v7-back{margin-bottom:16px}
+.nat-public-gallery{margin:16px 0 24px}
+.nat-public-gallery-grid a{display:block;min-width:0;overflow:hidden;border-radius:10px;border:1px solid #dfe7ef}
+.nat-public-gallery-grid img{height:170px}
+.nat-room-description{white-space:pre-wrap;overflow-wrap:anywhere}
+.nat-room-details-link{display:inline-block;margin-top:8px;font-size:.85rem;font-weight:700;color:#d36d25;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.v7-config-layout,.v7-config-main,.v7-config-side,.v7-recap,.v7-recap form,.v7-recap form label,.nat-room-choice,.nat-room-text{min-width:0;max-width:100%;box-sizing:border-box}
+.v7-recap form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.v7-recap form label{display:flex;flex-direction:column;align-items:stretch;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+.v7-recap form input:not([type=checkbox]),.v7-recap form textarea,.v7-recap form select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.v7-recap form .switchline{display:flex;flex-direction:row;align-items:flex-start;gap:10px;overflow-wrap:anywhere;white-space:normal}
+.v7-recap form .switchline input{flex:0 0 auto;margin-top:5px}
+.v7-recap-line{display:flex;gap:10px;min-width:0;align-items:flex-start}
+.v7-recap-line>*{min-width:0;overflow-wrap:anywhere;text-align:start}
+.v7-recap-line b{text-align:end}
+.v7-recap-total,.v7-hold-note,.v7-demo-foot{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.v7-recap .primary{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:650px){.nat-room-list-item{flex-wrap:wrap}.nat-room-list-item .pill{margin-left:auto}.nat-gallery-grid,.nat-public-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nat-gallery-item img,.nat-public-gallery-grid img{height:115px}}
