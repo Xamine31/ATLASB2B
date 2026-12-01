@@ -8,7 +8,28 @@
   <title>NATBEDS — Espace professionnel</title>
 </head>
 <body>
-  <div id="root"><main style="font-family:system-ui;padding:3rem;background:#F5F8FB;color:#082B55;min-height:100vh"><h1>NATBEDS</h1><p>Ouverture de votre espace professionnel…</p></main></div>
+  <div id="root"><main id="natbeds-boot" style="font-family:system-ui;padding:3rem;background:#F5F8FB;color:#173F68;min-height:100vh"><h1>NATBEDS</h1><p>Ouverture de votre espace professionnel…</p></main></div>
+  <script>
+    (() => {
+      let assetError = false;
+      window.addEventListener('error', event => {
+        if (event.target && event.target !== window && (event.target.tagName === 'SCRIPT' || event.target.tagName === 'LINK')) assetError = true;
+      }, true);
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          const boot = document.getElementById('natbeds-boot');
+          if (!boot || !boot.isConnected) return;
+          boot.innerHTML = `
+            <h1 style="margin-bottom:12px">NATBEDS</h1>
+            <h2 style="font-size:1.2rem">L'application n'a pas pu démarrer</h2>
+            <p>${assetError ? 'Un fichier JavaScript ou CSS est introuvable.' : 'Le navigateur n’a pas réussi à lancer l’application React.'}</p>
+            <p>Consultez le <a href="./diagnostic.html">diagnostic de publication</a>, puis ouvrez F12 → Console pour voir l’erreur technique.</p>
+            <button type="button" id="natbeds-reload" style="background:#173F68;color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer">Actualiser la page</button>`;
+          document.getElementById('natbeds-reload').addEventListener('click', () => location.reload());
+        }, 9000);
+      });
+    })();
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
