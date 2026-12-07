@@ -1,3 +1,13 @@
+# NATBEDS Premium V10.5 — Gestion partenaires et préparation RateHawk
+
+**Version de démonstration : GitHub Pages + Supabase, sans réservation fournisseur ni virement bancaire réel.**
+
+Pour installer V10.5 sur une base **déjà migrée jusqu'en V10.4**, lire d'abord [`INSTALLATION_V10_5.md`](INSTALLATION_V10_5.md). Appliquer uniquement `supabase/migration_v10_5_roles_profit.sql` après sauvegarde de la base de test, puis publier le frontend.
+
+Consulter [`AMELIORATIONS_V10_5.md`](AMELIORATIONS_V10_5.md) pour les changements, [`QA_V10_5.md`](QA_V10_5.md) pour les vérifications et limites, et [`docs/RATEHAWK_ADAPTATEUR.md`](docs/RATEHAWK_ADAPTATEUR.md) pour la préparation RateHawk.
+
+---
+
 # NATBEDS Premium V10.4 — Galeries photos et fiches chambres
 
 **Nouvelle migration requise :** `supabase/migration_v10_4_galeries.sql`. Lire `INSTALLATION_V10_4.md`.

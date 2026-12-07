@@ -8,7 +8,7 @@ for(const file of fs.readdirSync('src').filter(x=>/\.(jsx?|tsx?)$/.test(x))){
  if(parsed.parseDiagnostics.length)throw Error(`${filename}: ${parsed.parseDiagnostics.map(x=>ts.flattenDiagnosticMessageText(x.messageText,' ')).join('; ')}`);
 }
 const journey=fs.readFileSync('src/SearchJourney.jsx','utf8');
-for(const term of ['nat-room-picker','nat-board-picker','nat-promo-picker','setRoomType','setChosenBoard','selectedPromotion','submit_booking_with_guests_v8'])if(!journey.includes(term))throw Error(`Missing progressive step: ${term}`);
+for(const term of ['nat-room-select','nat-booking-dropdown','nat-step-header','setRoomType','setChosenBoard','selectedPromotion','submit_booking_with_guests_v8'])if(!journey.includes(term))throw Error(`Missing progressive step: ${term}`);
 if(journey.includes('available.map(o=>{const key=o.room_name'))throw Error('Legacy all combinations interface remains');
 if(!journey.includes('Aucun rabais appliqué au prix bloqué'))throw Error('Promotion claims not guarded');
 const main=fs.readFileSync('src/main.jsx','utf8');

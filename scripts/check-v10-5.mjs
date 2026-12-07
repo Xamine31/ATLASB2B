@@ -1,0 +1,30 @@
+import fs from 'node:fs';
+import ts from 'typescript';
+const read=file=>fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const assert=(ok,message)=>{if(!ok)throw new Error('NATBEDS V10.5: '+message)};
+for(const name of ['main','HotelWorkspace','PartnersPages','SearchJourney','RoleDashboard','FinancePanel','catalogModel']){
+ const file=`src/${name}.${name==='catalogModel'?'js':'jsx'}`;
+ const source=read(file);
+ const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,name==='catalogModel'?ts.ScriptKind.JS:ts.ScriptKind.JSX);
+ assert(ast.parseDiagnostics.length===0,`${file} : ${ast.parseDiagnostics.map(x=>ts.flattenDiagnosticMessageText(x.messageText,' ')).join('; ')}`);
+}
+const hotel=read('src/HotelWorkspace.jsx');
+const partners=read('src/PartnersPages.jsx');
+const search=read('src/SearchJourney.jsx');
+const dashboard=read('src/RoleDashboard.jsx');
+const sql=read('supabase/migration_v10_5_roles_profit.sql');
+assert(hotel.includes('canPublish')&&hotel.includes('admin_publish_hotel_v10_5'),'publication admin séparée');
+assert(hotel.includes('!selected?.dmc_id'),'admin en lecture seule sur les hôtels DMC');
+assert(partners.includes('admin_archive_partner_v10_5'),'archivage partenaire');
+assert(partners.includes('!approved&&!archived'),'bouton validation uniquement si attente');
+assert(search.includes('normalizedGuests')&&search.includes('childAges'),'voyageurs et âges enfants');
+assert(search.includes('nat-room-select')&&search.includes('nat-booking-dropdown'),'sélecteurs progressifs');
+assert(search.includes('nat-lightbox'),'galerie avec agrandissement');
+assert(dashboard.includes('Bénéfice brut estimé'),'bénéfice brut côté admin');
+assert(sql.includes('CREATE POLICY hotels_update')&&sql.includes('can_manage_hotel_v10_5'),'RLS propriété hôtel');
+assert(sql.includes('CREATE OR REPLACE FUNCTION public.admin_booking_profit_v10_5'),'RPC bénéfice sécurisée');
+assert(sql.includes('CREATE OR REPLACE FUNCTION public.import_hotel_excel_v6'),'import Excel propriété');
+assert(sql.includes('CREATE OR REPLACE FUNCTION public.delete_draft_hotel_v9'),'suppression propriété');
+assert(sql.includes('BEGIN;')&&sql.trim().endsWith('COMMIT;'),'migration transactionnelle');
+for(const file of ['public/modele_tarifs_natbeds.xlsx','public/exemple_tarifs_fictifs.xlsx'])assert(fs.existsSync(new URL('../'+file,import.meta.url)),file+' absent');
+console.log('NATBEDS V10.5: syntaxe, rôles, bénéfices, formulaires, galeries, import Excel et migration OK (contrôle statique)');

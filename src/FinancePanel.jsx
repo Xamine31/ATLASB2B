@@ -27,7 +27,7 @@ function exportControl(rows){
  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='NATBEDS_reglements_controle.csv';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-const defaults={entries:[],holds:[],requests:[],payables:[],agencies:[],dmcs:[],bookings:[],audit:[]};
+const defaults={entries:[],holds:[],requests:[],payables:[],agencies:[],dmcs:[],bookings:[],audit:[],benefits:[]};
 export default function FinancePanel({profile,navigate,notify,fail}){
  const admin=profile.role==='admin';
  const failRef=useRef(fail);failRef.current=fail;
@@ -35,15 +35,16 @@ export default function FinancePanel({profile,navigate,notify,fail}){
  const [agency,setAgency]=useState(''),[dmc,setDmc]=useState(''),[status,setStatus]=useState(''),[period,setPeriod]=useState('');
  const load=useCallback(async()=>{
   try{
-   const [entries,holds,requests,payables,agencies,dmcs,bookings,audit]=await Promise.all([
+   const [entries,holds,requests,payables,agencies,dmcs,bookings,audit,benefits]=await Promise.all([
     readAll('wallet_entries'),readAll('booking_holds_v7'),readAll('wallet_topup_requests'),
     admin?readAll('supplier_payables'):Promise.resolve([]),
     admin?readAll('agencies','id,name','name'):Promise.resolve([]),
     admin?readAll('dmcs','id,name','name'):Promise.resolve([]),
     admin?readAll('booking_requests','id,agency_id,hotel_id,status,total_eur,created_at'):Promise.resolve([]),
-    admin?readAll('finance_audit'):Promise.resolve([])
+    admin?readAll('finance_audit'):Promise.resolve([]),
+    admin?read(supabase.rpc('admin_booking_profit_v10_5')):Promise.resolve([])
    ]);
-   setData({entries,holds,requests,payables,agencies,dmcs,bookings,audit});setUpdated(new Date());setError('');
+   setData({entries,holds,requests,payables,agencies,dmcs,bookings,audit,benefits});setUpdated(new Date());setError('');
   }catch(ex){setError(ex.message);failRef.current?.(ex)}finally{setLoading(false)}
  },[admin,profile.id]);
  useEffect(()=>{
@@ -75,6 +76,7 @@ export default function FinancePanel({profile,navigate,notify,fail}){
  const balanceHolds=data.holds.filter(x=>x.state==='active'&&matchesAgency(x));
  const balance=sum(balanceEntries),reserved=sum(balanceHolds),available=balance-reserved;
  const reset=()=>{setAgency('');setDmc('');setPeriod('');setStatus('')};
+ const grossProfit=sum(data.benefits.filter(x=>!agency||x.agency_id===agency),'gross_profit_eur');
  const creditsRelevant=!(admin&&dmc); // DMC selection refers to supplier payables, not agency wallet balances.
 
  return <div className="finance-space">
@@ -93,7 +95,7 @@ export default function FinancePanel({profile,navigate,notify,fail}){
    {error&&<p role="alert" className="alert info">Impossible de garantir des totaux exacts : {error}</p>}
   </div>
   {loading?<div className="card">Chargement des données financières…</div>:error?<div className="card">Données incomplètes : consultez les droits Supabase et réessayez.</div>:<>
-   <div className="fin-stats"><div className="fin-stat"><span>Crédit disponible</span><strong>{creditsRelevant?euro(available):"—"}</strong><small>{creditsRelevant?`Solde ${euro(balance)}`:"Filtre DMC : aucun portefeuille agence attribué"}</small></div><div className="fin-stat"><span>Crédit bloqué</span><strong>{creditsRelevant?euro(reserved):"—"}</strong></div><div className="fin-stat"><span>Crédit dépensé (période)</span><strong>{creditsRelevant?euro(spent):"—"}</strong><small>{creditsRelevant?`Remboursements séparés : ${euro(refunds)}`:"Non applicable au filtre DMC"}</small></div><div className="fin-stat"><span>Rechargements en attente</span><strong>{pending.length}</strong></div>{admin&&<div className="fin-stat"><span>Fournisseurs à régler</span><strong>{euro(debt)}</strong></div>}</div>
+   <div className="fin-stats"><div className="fin-stat"><span>Crédit disponible</span><strong>{creditsRelevant?euro(available):"—"}</strong><small>{creditsRelevant?`Solde ${euro(balance)}`:"Filtre DMC : aucun portefeuille agence attribué"}</small></div><div className="fin-stat"><span>Crédit bloqué</span><strong>{creditsRelevant?euro(reserved):"—"}</strong></div><div className="fin-stat"><span>Crédit dépensé (période)</span><strong>{creditsRelevant?euro(spent):"—"}</strong><small>{creditsRelevant?`Remboursements séparés : ${euro(refunds)}`:"Non applicable au filtre DMC"}</small></div><div className="fin-stat"><span>Rechargements en attente</span><strong>{pending.length}</strong></div>{admin&&<><div className="fin-stat"><span>Fournisseurs à régler</span><strong>{euro(debt)}</strong></div><div className="fin-stat"><span>Bénéfice brut estimé</span><strong>{dmc?'—':euro(grossProfit)}</strong><small>{dmc?'Consulter la vue d’ensemble pour le filtre DMC':'Réservations confirmées · hors frais, taxes et remboursements'}</small></div></>}</div>
    {!admin&&<div className="card"><h3>Recharger mon crédit</h3><p>Déclarez un virement pour validation administrative.</p><button className="primary" onClick={()=>navigate('/finance/topup')}><Plus size={16}/> Demander un rechargement</button></div>}
    {admin&&<div className="card"><h3>Actions administrateur</h3><div className="actions"><button className="outline-btn" onClick={()=>navigate('/finance/adjustment')}>Écriture manuelle</button><button className="primary" onClick={()=>navigate('/finance/payable')}>Préparer un règlement</button></div>{pending.map(r=><div className="fin-line" key={r.id}><span>{data.agencies.find(a=>a.id===r.agency_id)?.name||short(r.agency_id)} · {euro(r.amount_eur)}</span><button className="outline-btn" onClick={()=>navigate(`/finance/topups/${r.id}`)}>Étudier</button></div>)}</div>}
    <div className="card"><h3>Crédits bloqués ({holds.length})</h3><div className="table-scroll"><table><thead><tr><th>Réservation</th><th>Agence</th><th>Date</th><th>Montant</th></tr></thead><tbody>{holds.map(h=><tr key={h.booking_id}><td>{short(h.booking_id)}</td><td>{data.agencies.find(a=>a.id===h.agency_id)?.name||'Mon agence'}</td><td>{date(h.created_at)}</td><td>{euro(h.amount_eur)}</td></tr>)}</tbody></table></div>{!holds.length&&<p className="muted">Aucun blocage actif.</p>}</div>

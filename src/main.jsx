@@ -77,7 +77,7 @@ function App(){
  if(!profile)return <div className="center">{err||'Chargement du compte…'} <button onClick={reload}>Réessayer</button></div>;
  const admin=profile.role==='admin',dmc=profile.role==='dmc',agency=profile.role==='agency';
  const primary=admin?[
-  ['dashboard','Vue d’ensemble',LayoutDashboard],['bookings','Réservations',ClipboardList],['hotels','Catalogue hôtels',Hotel],['contracts','Contrats hôteliers',ClipboardList],['partners','Agences & DMC',Users],['conditions','Conditions agences',ShieldCheck],['api','État de connexion API',Plug],['finance','Centre financier',Wallet]
+  ['dashboard','Vue d’ensemble',LayoutDashboard],['bookings','Réservations',ClipboardList],['hotels','Catalogue hôtels',Hotel],['contracts','Contrats hôteliers',ClipboardList],['partners','Agences & DMC/Partenaires',Users],['conditions','Conditions agences',ShieldCheck],['api','État de connexion API',Plug],['finance','Centre financier',Wallet]
  ]:dmc?[
   ['dashboard','Vue d’ensemble',LayoutDashboard],['hotels','Mes établissements',Hotel],['contracts','Mes contrats',ClipboardList],['bookings','Demandes reçues',ClipboardList],['finances-dmc','Mes règlements',Wallet]
  ]:[
@@ -89,7 +89,7 @@ function App(){
   {mobileMenu&&<button className="mobile-backdrop" aria-label="Fermer le menu" onClick={()=>setMobileMenu(false)}/>}
   <aside className={cn('sidebar v9-sidebar',mobileMenu&&'mobile-visible')}>
    <button className="v9-logo nat-brand nat-brand-compact" onClick={()=>navigate('/dashboard')} aria-label="Accueil NATBEDS"><img src={import.meta.env.BASE_URL+'natbeds-icon-v10-3.png'} alt=""/><span className="nat-brand-name"><span className="nat-wordmark">NAT<em>BEDS</em></span><small>B2B TRAVEL SOLUTIONS</small></span></button><LanguageSwitcher/>
-   <div className="sidebar-label">{admin?'ADMINISTRATION':dmc?'PARTENAIRE DMC':'ESPACE AGENCE'}</div>
+   <div className="sidebar-label">{admin?'ADMINISTRATION':dmc?'DMC / PARTENAIRE':'ESPACE AGENCE'}</div>
    <nav className="v9-nav" aria-label="Navigation principale">{primary.map(([id,label,Icon])=><button key={id} title={label} onClick={()=>navigate('/'+id)} className={cn('nav',base===id&&'active')}><Icon size={19}/><span>{t(label)}</span>{base===id&&<ChevronRight className="nav-chevron" size={16}/>}</button>)}</nav>
    <div className="sidebar-bottom"><button className={cn('nav',base==='settings'&&'active')} onClick={()=>navigate('/settings')}><Settings size={19}/><span>{t('Paramètres du compte')}</span></button><div className="sidebar-person"><span className="avatar avatar-round">{profile.avatar_url?<img src={profile.avatar_url} alt=""/>:(profile.display_name||profile.email)?.[0]?.toUpperCase()}</span><span className="person-meta"><b>{profile.display_name||profile.company||'Mon compte'}</b><small>{profile.email}</small></span><button aria-label="Se déconnecter" className="signout" onClick={()=>supabase.auth.signOut()} title="Déconnexion"><LogOut size={17}/></button></div></div>
   </aside>
