@@ -225,3 +225,32 @@ body{background:var(--cream);color:var(--ink)}
 .nat-selected-room img{width:100%;height:115px;object-fit:cover;border-radius:10px}.nat-selected-room p{font-size:13px;color:#526378;margin:6px 0 12px;overflow-wrap:anywhere}
 .nat-booking-current-price{display:flex;align-items:center;gap:7px;color:#175344;font-weight:650;margin-top:12px}
 @media(max-width:550px){.nat-selected-room{grid-template-columns:minmax(0,1fr)}.nat-selected-room img{height:170px}.nat-room-select select,.nat-booking-dropdown select{font-size:16px}}
+
+/* NATBEDS V10.6 — shared accessible hotel & room slideshow. */
+.nat-slider{width:100%;max-width:100%;min-width:0;outline-offset:3px}
+.nat-slider-frame{position:relative;width:100%;min-width:0;overflow:hidden;border-radius:15px;background:#edf2f7;aspect-ratio:16/9}
+.nat-slider-photo{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+.nat-slider-photo:disabled{cursor:default}
+.nat-slider-photo img{width:100%;height:100%;display:block;object-fit:cover}
+.nat-slider-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:1px solid #ffffffa8;background:#fffef0ed;color:#173f68;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;cursor:pointer;box-shadow:0 3px 14px #102e4750}
+.nat-slider-arrow:hover,.nat-slider-arrow:focus-visible{background:#173f68;color:#fff;outline:2px solid #e47f32;outline-offset:1px}
+.nat-slider-prev{left:12px}.nat-slider-next{right:12px}
+.nat-slider-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px auto 4px;max-width:100%}
+.nat-slider-dots button{padding:0;border:0;min-width:9px;width:9px;height:9px;border-radius:50%;background:#c5d3e2;cursor:pointer}
+.nat-slider-dots button.is-active{background:#e47f32;width:24px;border-radius:12px}
+.nat-slider-dots button:focus-visible{outline:2px solid #173f68;outline-offset:3px}
+.nat-slider-empty{min-height:180px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#edf2f7;border-radius:15px;color:#496986;text-align:center;padding:20px;overflow-wrap:anywhere}
+.nat-slider-editor{max-width:770px;margin:14px auto 0}.nat-slider-editor .nat-slider-frame{aspect-ratio:16/10}
+.nat-slider-actions{padding:12px 0;min-width:0}.nat-slider-actions .nat-gallery-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:center}
+.v7-detail-cover .nat-slider{height:100%}.v7-detail-cover .nat-slider-frame{height:100%;min-height:240px;border-radius:0;aspect-ratio:auto}.v7-detail-cover .nat-slider-photo{height:100%}
+.nat-slider-room{max-width:900px;margin:18px auto}.nat-slider-room .nat-slider-frame{aspect-ratio:16/9}
+@media(max-width:600px){.nat-slider-arrow{width:36px;height:36px}.nat-slider-prev{left:7px}.nat-slider-next{right:7px}.v7-detail-cover .nat-slider-frame{min-height:210px}}
+
+.v7-hotel-photo .nat-slider,.v7-hotel-photo .nat-slider-frame{height:100%;width:100%;min-height:180px}
+.v7-hotel-photo .nat-slider-frame{border-radius:0;aspect-ratio:auto}
+.v7-hotel-photo .nat-slider-photo{height:100%}
+.v7-hotel-photo .nat-slider-dots{position:absolute;bottom:8px;left:8px;right:8px;margin:0;pointer-events:none}
+.v7-hotel-photo .nat-slider-dots button{pointer-events:auto;background:#fff9;border:1px solid #fff9}
+.v7-hotel-photo .nat-slider-dots button.is-active{background:#e47f32}
+.v7-hotel-photo .nat-slider-arrow{width:32px;height:32px}
+.v7-hotel-photo .nat-slider-prev{left:6px}.v7-hotel-photo .nat-slider-next{right:6px}
