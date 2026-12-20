@@ -21,12 +21,3 @@ export function normalizedHotelCard(input, source='local') {
     meal_plan: data.meal_plan || null,
   };
 }
-
-// Ce contrat est destiné à une réponse *déjà validée et normalisée* par
-// une Edge Function serveur, et non au JSON brut de l'API RateHawk.
-export function normalizedSupplierHotel(serverModel) {
-  if (!serverModel?.hotel_id || !serverModel?.supplier_hotel_id) {
-    throw new Error('Résultat fournisseur invalide');
-  }
-  return normalizedHotelCard(serverModel, 'ratehawk');
-}

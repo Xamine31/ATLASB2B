@@ -1,0 +1,5 @@
+[functions.invite-agency-user]
+verify_jwt = true
+
+[functions.dispatch-voucher]
+verify_jwt = false

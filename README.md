@@ -1,14 +1,15 @@
-# NATBEDS Premium V10.6
+# NATBEDS Premium V11 — B2B Hotel Booking Platform
 
-Application de démonstration B2B hôtelière (Admin, DMC/Partenaire, Agence) sous React/Vite, GitHub Pages et Supabase.
+Projet de démonstration React/Vite sur GitHub Pages, avec Supabase Auth, PostgreSQL, Storage et Edge Functions.
 
-**Nouveauté V10.6 :** compteurs décoratifs retirés et galeries d'hôtels et de chambres avec flèches et navigation tactile/clavier.
+**Installation : `INSTALLATION_V11.md`**
 
-- Installer : `npm install`, puis `npm run dev` ou `npm run build`.
-- Publier sur GitHub Pages avec `.github/workflows/deploy.yml` ; seule la compilation `dist/` doit être publiée.
-- Variables publiques GitHub : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
-- En cas d'installation à partir d'une V10.5 fonctionnelle, aucune nouvelle migration Supabase n'est requise.
-- Voir `INSTALLATION_V10_6.md`, `CHANGEMENTS_V10_6.md`, `QA_V10_6.md`.
-- Fichiers tarifaires : `modele_tarifs_natbeds.xlsx` et `exemple_tarifs_fictifs.xlsx` (également disponibles dans `public/`).
+**Modifications : `CHANGEMENTS_V11.md`**
 
-**Attention :** logiciel de test, sans intégration RateHawk active, réservation fournisseur réelle ni paiements bancaires.
+**Vérifications : `QA_V11.md`**
+
+Nouveaux modules : Disponibilités & Stop Sale, import/export Excel de stock, tarifs remboursable/non remboursable, confirmation sur stock, demande manuelle, voucher PDF, invitations agence, FAQ, finance fournisseur à double validation et interface voyage bleu marine/or.
+
+L'archive conserve aussi les anciens modules et migrations nécessaires à la continuité d'une base déjà installée. Ne pas rejouer le schéma initial sur la base existante. Les tests de données/transactions doivent être réalisés sur Supabase avant usage.
+
+Aucun encaissement bancaire réel n'est initié par NATBEDS.

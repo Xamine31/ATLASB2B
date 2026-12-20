@@ -1,0 +1,58 @@
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {PDFDocument,StandardFonts,rgb} from 'https://esm.sh/pdf-lib@1.17.1';
+const url=Deno.env.get('SUPABASE_URL')||'';
+const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
+const expected=Deno.env.get('NATBEDS_WEBHOOK_SECRET')||'';
+const sender=Deno.env.get('NATBEDS_EMAIL_FROM')||'';
+const resend=Deno.env.get('RESEND_API_KEY')||'';
+const response=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
+const clean=(input:unknown)=>String(input||'').normalize('NFKD').replace(/[^\x20-\x7E]/g,'').slice(0,160);
+Deno.serve(async(request)=>{
+ if(request.method!=='POST')return response({error:'Méthode non autorisée'},405);
+ // La fonction ne peut être appelée que par un webhook Supabase avec son secret propre.
+ if(!expected||request.headers.get('x-natbeds-webhook-token')!==expected)return response({error:'Accès interdit'},403);
+ if(!resend||!sender||!url||!key)return response({error:'Service email non configuré'},503);
+ let payload: any={};
+ try{
+  payload=await request.json();const bookingId=payload.record?.booking_id||payload.booking_id;
+  if(!bookingId)return response({error:'Réservation manquante'},400);
+  const sb=createClient(url,key);
+  const {data:claimed,error:claimError}=await sb.rpc('claim_voucher_v11',{p_booking:bookingId});
+  if(claimError)throw claimError;
+  if(!claimed)return response({ok:true,already_processed:true});
+  const {data:b,error:bookingError}=await sb.from('booking_requests').select('id,status,agency_id,hotel_id,guest_name,checkin,checkout,room_name,board,room_count,confirmation_code_v11').eq('id',bookingId).single();
+  if(bookingError||b?.status!=='confirmed')return response({error:'Réservation non confirmée'},409);
+  const [{data:agency},{data:hotel},{data:owners}]=await Promise.all([
+   sb.from('agencies').select('name,logo_url_v11').eq('id',b.agency_id).single(),
+   sb.from('hotels').select('name,city,country').eq('id',b.hotel_id).single(),
+   sb.from('profiles').select('email,avatar_url,display_name').eq('agency_id',b.agency_id).eq('agency_member_role_v11','manager').limit(1)
+  ]);
+  const email=owners?.[0]?.email;
+  if(!email)throw Error('Adresse email du responsable agence absente');
+  const pdf=await PDFDocument.create();const page=pdf.addPage([595,842]);const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  page.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(0.03,0.17,0.33)});
+  const embedLogo=async(address:string)=>{try{const r=await fetch(address);if(!r.ok)return null;const data=await r.arrayBuffer();const type=r.headers.get('content-type')||'';return type.includes('png')||address.endsWith('.png')?await pdf.embedPng(data):type.includes('jpeg')||address.endsWith('.jpg')?await pdf.embedJpg(data):null}catch{return null}};
+  const brandAddress=(Deno.env.get('NATBEDS_SITE_URL')||'').replace(/\/$/,'')+'/natbeds-brand-v11.png';
+  const brand=await embedLogo(brandAddress);if(brand)page.drawImage(brand,{x:40,y:765,width:135,height:44});
+  else page.drawText('NATBEDS',{x:40,y:784,font:bold,size:28,color:rgb(1,1,1)});
+  if(agency?.logo_url_v11){const company=await embedLogo(agency.logo_url_v11);if(company)page.drawImage(company,{x:452,y:768,width:100,height:47})}
+  page.drawText('HOTEL BOOKING VOUCHER',{x:41,y:762,font,size:11,color:rgb(.92,.8,.42)});
+  let y=695;const line=(label:string,value:unknown)=>{page.drawText(clean(label),{x:42,y,font,size:11,color:rgb(.37,.45,.52)});page.drawText(clean(value),{x:205,y,font:bold,size:12,color:rgb(.06,.17,.29)});y-=37;};
+  line('Agency',agency?.name);line('Confirmation',b.confirmation_code_v11||('NAT-'+b.id.slice(0,8).toUpperCase()));
+  line('Booking reference',b.id);line('Hotel',hotel?.name);line('Destination',`${hotel?.city||''}, ${hotel?.country||''}`);
+  line('Guest',b.guest_name);line('Check-in',b.checkin);line('Check-out',b.checkout);line('Room',b.room_name);line('Board',b.board);line('Rooms',b.room_count);
+  page.drawText('Confirmed reservation - Supplier conditions apply.',{x:42,y:y-12,font,size:10,color:rgb(.39,.43,.48)});
+  const bytes=await pdf.save();const path=`${b.agency_id}/${b.id}.pdf`;
+  const {error:storageError}=await sb.storage.from('natbeds-vouchers').upload(path,bytes,{contentType:'application/pdf',upsert:true});
+  if(storageError)throw storageError;
+  const base64=btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''));
+  const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${resend}`,'Content-Type':'application/json'},body:JSON.stringify({from:sender,to:[email],subject:`NATBEDS - Voucher confirmé ${b.confirmation_code_v11||b.id.slice(0,8)}`,html:`<p>Votre réservation à ${clean(hotel?.name)} est confirmée.</p><p>Vous trouverez le bon de réservation PDF en pièce jointe.</p>`,attachments:[{filename:`NATBEDS_${b.id.slice(0,8)}.pdf`,content:base64}]})});
+  if(!mail.ok)throw Error(`Service mail : ${mail.status}`);
+  await sb.from('voucher_outbox_v11').update({status:'sent',delivered_at:new Date().toISOString(),last_error:null}).eq('booking_id',b.id);
+  return response({ok:true});
+ }catch(error){
+  const id=payload.record?.booking_id||payload.booking_id;
+  if(id){const sb=createClient(url,key);await sb.from('voucher_outbox_v11').update({status:'failed',last_error:String(error).slice(0,400)}).eq('booking_id',id)}
+  return response({error:error instanceof Error?error.message:'Échec du voucher'},500);
+ }
+});

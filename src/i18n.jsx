@@ -40,6 +40,24 @@ Object.assign(AR,{
 'Demandes en attente':'الطلبات المعلقة','Fournisseurs à régler':'الموردون المستحقون','Consulter les comptes agences':'عرض حسابات الوكالات','Solde comptabilisé':'الرصيد المسجل','Réservations avec crédit bloqué':'حجوزات برصيد محجوز','Préparer un règlement fournisseur':'إعداد دفعة مورد','Règlements fournisseurs':'دفعات الموردين','En attente de confirmation':'بانتظار التأكيد',
 'Conditions commerciales':'الشروط التجارية','Nouvelle exception':'استثناء جديد','Marge spécifique à un hôtel':'هامش مخصص لفندق','Majoration standard (%)':'الهامش الافتراضي (%)','Majoration (%)':'الهامش (%)','Seuil d’alerte (€)':'حد تنبيه الرصيد (€)','Exceptions par hôtel':'استثناءات حسب الفندق','Enregistrer l’exception':'حفظ الاستثناء',
 });
+Object.assign(EN,{
+ 'Disponibilités':'Availability','Disponibilités directs':'Direct hotel availability','Tarifs remboursables':'Refundable rates','FAQ & support':'Help & FAQ','Mon équipe':'My team','Vols & transferts (à venir)':'Flights & transfers (coming soon)',
+ 'Catégorie (étoiles)':'Star rating','Toutes catégories':'All star ratings','Type d’établissement':'Property type','Tous types':'All property types','Hôtel':'Hotel','Appart’hôtel':'Aparthotel','Appartement':'Apartment',
+ 'Conditions tarifaires':'Rate policy','Remboursable':'Refundable','Non remboursable':'Non-refundable','Voyageurs par chambre':'Guests per room','Type de compte':'Account type','Agence de voyages':'Travel agency','DMC / Partenaire hôtelier':'DMC / Hotel partner',
+ 'Compte en attente de validation':'Account pending approval','Vérification de votre compte…':'Verifying your account…','Réservation confirmée':'Booking confirmed',
+ 'Disponibilités et Stop Sale':'Availability and stop sale','Choisir un hôtel':'Choose a hotel','Nombre disponible':'Available rooms','Stop Sale — fermer la vente':'Stop sale — close sales','Enregistrer les journées':'Save daily stock','Actualiser':'Refresh','Calendrier quotidien':'Daily calendar',
+ 'Tarifs remboursables et non remboursables':'Refundable and non-refundable rates','Télécharger le modèle V11':'Download V11 template','Importer le fichier':'Import file','Exporter les tarifs':'Export rates',
+ 'Utilisateurs de l’agence':'Agency team','Inviter un collaborateur':'Invite a colleague','Envoyer l’invitation':'Send invitation','Mes règlements':'My settlements','Confirmer la réception':'Acknowledge receipt','Questions fréquentes':'Frequently asked questions','Ouvrir WhatsApp Support':'Open WhatsApp support','Tarif':'Rate',
+});
+Object.assign(AR,{
+ 'Disponibilités':'التوافر','Disponibilités directs':'توافر الفنادق المباشرة','Tarifs remboursables':'الأسعار القابلة للاسترداد','FAQ & support':'المساعدة والأسئلة','Mon équipe':'فريق وكالتي','Vols & transferts (à venir)':'الرحلات والنقل (قريباً)',
+ 'Catégorie (étoiles)':'تصنيف النجوم','Toutes catégories':'جميع التصنيفات','Type d’établissement':'نوع المنشأة','Tous types':'جميع الأنواع','Hôtel':'فندق','Appart’hôtel':'شقق فندقية','Appartement':'شقة',
+ 'Conditions tarifaires':'شروط السعر','Remboursable':'قابل للاسترداد','Non remboursable':'غير قابل للاسترداد','Voyageurs par chambre':'النزلاء لكل غرفة','Type de compte':'نوع الحساب','Agence de voyages':'وكالة سفر','DMC / Partenaire hôtelier':'شريك محلي / فندقي',
+ 'Compte en attente de validation':'الحساب بانتظار الموافقة','Vérification de votre compte…':'جارٍ التحقق من الحساب…','Réservation confirmée':'حجز مؤكد',
+ 'Disponibilités et Stop Sale':'التوافر وإيقاف البيع','Choisir un hôtel':'اختيار فندق','Nombre disponible':'عدد الغرف المتاحة','Stop Sale — fermer la vente':'إيقاف البيع','Enregistrer les journées':'حفظ التوافر','Actualiser':'تحديث','Calendrier quotidien':'التقويم اليومي',
+ 'Tarifs remboursables et non remboursables':'أسعار قابلة وغير قابلة للاسترداد','Télécharger le modèle V11':'تحميل نموذج V11','Importer le fichier':'استيراد الملف','Exporter les tarifs':'تصدير الأسعار',
+ 'Utilisateurs de l’agence':'مستخدمو الوكالة','Inviter un collaborateur':'دعوة زميل','Envoyer l’invitation':'إرسال الدعوة','Mes règlements':'مستحقاتي','Confirmer la réception':'تأكيد الاستلام','Questions fréquentes':'الأسئلة الشائعة','Ouvrir WhatsApp Support':'الدعم عبر واتساب','Tarif':'السعر',
+});
 const tables={en:EN,ar:AR};
 const LocaleContext=createContext({lang:'fr',setLang:()=>{},t:s=>s});
 export const useLanguage=()=>useContext(LocaleContext);
