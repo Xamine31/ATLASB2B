@@ -1,3 +1,5 @@
+# NATBEDS Premium V12.1 — refonte expérience hôtels et réservation
+
 # NATBEDS Premium V12
 
 Plateforme B2B hôtelière : Admin, Agence et DMC/Partenaire, frontend React/Vite sur GitHub Pages et backend PostgreSQL/Auth/Storage/Edge Functions sur Supabase.
@@ -12,3 +14,11 @@ Plateforme B2B hôtelière : Admin, Agence et DMC/Partenaire, frontend React/Vit
 - `supabase/functions/send-notifications-v12` et `dispatch-voucher` : Resend/vouchers nécessitant des secrets.
 
 **Aucun virement n'est initié par l'application** ; les opérations financières sont enregistrées, approuvées, rapprochées et confirmées dans NATBEDS. Ce ZIP n'a pas été déployé ni testé contre votre base de production.
+
+
+## Documents de cette livraison
+
+- `CHANGEMENTS_V12_1.md` : changements effectifs.
+- `AUDIT_V12_VERS_V12_1.md` : analyse point par point du cahier des charges V12.
+- `INSTALLATION_V12_1.md` : installation et recette.
+- `QA_V12_1.md` : tests et limites.

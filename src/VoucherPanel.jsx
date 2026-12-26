@@ -37,5 +37,5 @@ export default function VoucherPanel({booking,profile,fail}){
    doc.save(filename);setPdfReady(true);
   }catch(ex){fail(ex)}finally{setLoading(false)}
  };
- return <div className="card form-card"><h3><FileText size={19}/> Voucher de réservation</h3><p>Votre réservation est confirmée. Téléchargez votre bon d'hôtel en PDF avec la référence et les informations du séjour.</p><button className="primary" disabled={loading} onClick={create}><Download size={17}/>{loading?'Préparation…':'Télécharger le voucher PDF'}</button>{pdfReady&&<small>Voucher téléchargé. L'envoi automatique par email nécessite la configuration du service de messagerie Supabase.</small>}</div>;
+ return <div className="card form-card"><h3><FileText size={19}/> Voucher de réservation</h3><p>Votre réservation est confirmée. Téléchargez votre bon d'hôtel en PDF avec la référence et les informations du séjour.</p><button className="primary" disabled={loading} onClick={create}><Download size={17}/>{loading?'Préparation…':'Télécharger le voucher PDF'}</button>{pdfReady&&<small>Voucher téléchargé. L'envoi automatique par email nécessite la configuration du service de messagerie NATBEDS.</small>}</div>;
 }
