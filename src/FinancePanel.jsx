@@ -20,7 +20,8 @@ const csvEscape=value=>{
  return '"'+v.replaceAll('"','""')+'"';
 };
 function exportControl(rows){
- if(!rows.length)throw Error('Aucun règlement ne correspond aux filtres sélectionnés.');
+ rows=rows.filter(p=>p.status==='approved');
+ if(!rows.length)throw Error('Aucun règlement approuvé à exporter.');
  const header=['Référence','Bénéficiaire','Type','Montant EUR','Échéance','Statut','Dossier','Référence bancaire'];
  const data=[header,...rows.map(p=>[p.reference,p.beneficiary_name,p.beneficiary_type,Number(p.amount_eur).toFixed(2),p.due_date||'',p.status,p.booking_id||'',p.bank_reference||''])];
  const content='\uFEFF'+data.map(line=>line.map(csvEscape).join(';')).join('\r\n');
@@ -81,7 +82,7 @@ export default function FinancePanel({profile,navigate,notify,fail}){
 
  return <div className="finance-space">
   <div className="finance-banner"><div><span className="eyebrow">FINANCES · SUIVI</span><h2>{admin?'Centre financier':'Mon portefeuille'}</h2><p>{admin?'Vue consolidée des agences et règlements, avec contrôles par partenaire.':'Crédit, rechargements et débits de vos réservations.'}</p></div><Wallet size={38}/></div>
-  <div className="alert info"><AlertTriangle size={17}/> Environnement de démonstration : aucun virement bancaire réel.</div>
+  
   <div className="card finance-filterbar"><div className="row-between"><h3>Filtres et actualisation</h3><button type="button" className="outline-btn" onClick={load} disabled={loading}><RefreshCw size={16}/> Actualiser</button></div>
    <div className="nat-fin-filters">
     {admin&&<label>Agence<select value={agency} onChange={e=>setAgency(e.target.value)}><option value="">Toutes les agences</option>{data.agencies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>}
@@ -101,7 +102,7 @@ export default function FinancePanel({profile,navigate,notify,fail}){
    <div className="card"><h3>Crédits bloqués</h3><div className="table-scroll"><table><thead><tr><th>Réservation</th><th>Agence</th><th>Date</th><th>Montant</th></tr></thead><tbody>{holds.map(h=><tr key={h.booking_id}><td>{short(h.booking_id)}</td><td>{data.agencies.find(a=>a.id===h.agency_id)?.name||'Mon agence'}</td><td>{date(h.created_at)}</td><td>{euro(h.amount_eur)}</td></tr>)}</tbody></table></div>{!holds.length&&<p className="muted">Aucun blocage actif.</p>}</div>
    <div className="card"><h3>Rechargements</h3><div className="table-scroll"><table><thead><tr><th>Date</th><th>Agence</th><th>Référence</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{requests.map(r=><tr key={r.id}><td>{date(r.created_at)}</td><td>{data.agencies.find(a=>a.id===r.agency_id)?.name||'Mon agence'}</td><td>{r.transfer_reference}</td><td>{euro(r.amount_eur)}</td><td>{r.status}</td></tr>)}</tbody></table></div></div>
    <div className="card"><h3>Journal du portefeuille</h3><div className="table-scroll"><table><thead><tr><th>Date</th><th>Opération</th><th>Note</th><th>Montant</th></tr></thead><tbody>{entries.map(e=><tr key={e.id}><td>{date(e.created_at)}</td><td>{e.entry_type}</td><td>{e.note}</td><td>{euro(e.amount_eur)}</td></tr>)}</tbody></table></div></div>
-   {admin&&<><div className="card"><div className="row-between"><h3>Règlements fournisseurs</h3><button className="outline-btn" disabled={!payables.length} onClick={()=>{try{exportControl(payables)}catch(ex){fail(ex)}}}><FileDown size={16}/> Export CSV des règlements affichés</button></div><div className="table-scroll"><table><thead><tr><th>Bénéficiaire</th><th>Référence</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead><tbody>{payables.map(p=><tr key={p.id}><td>{p.beneficiary_name}</td><td>{p.reference}</td><td>{euro(p.amount_eur)}</td><td>{p.status}</td><td><button className="outline-btn" onClick={()=>navigate(`/finance/payables/${p.id}`)}>Ouvrir</button></td></tr>)}</tbody></table></div>{!payables.length&&<p className="muted">Aucun règlement pour les filtres sélectionnés.</p>}<p className="muted">CSV de suivi uniquement, jamais un fichier d'ordre bancaire.</p></div></>}
+   {admin&&<><div className="card"><div className="row-between"><h3>Règlements fournisseurs</h3><button className="outline-btn" disabled={!payables.some(p=>p.status==='approved')} onClick={()=>{try{exportControl(payables)}catch(ex){fail(ex)}}}><FileDown size={16}/> Exporter les règlements approuvés</button></div><div className="table-scroll"><table><thead><tr><th>Bénéficiaire</th><th>Référence</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead><tbody>{payables.map(p=><tr key={p.id}><td>{p.beneficiary_name}</td><td>{p.reference}</td><td>{euro(p.amount_eur)}</td><td>{p.status}</td><td><button className="outline-btn" onClick={()=>navigate(`/finance/payables/${p.id}`)}>Ouvrir</button></td></tr>)}</tbody></table></div>{!payables.length&&<p className="muted">Aucun règlement pour les filtres sélectionnés.</p>}<p className="muted">CSV de suivi uniquement, jamais un fichier d'ordre bancaire.</p></div></>}
   </>}
  </div>;
 }

@@ -30,7 +30,17 @@ export async function parseNatbeds(file,year){
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const ws=wb.worksheets[0];
  if(!ws||cellText(ws.getCell(3,1)).toUpperCase()!=='ROOM TYPE')throw Error('Modèle NATBEDS non reconnu : A3 doit contenir ROOM TYPE');
  const periods=[];for(let p=0;p<6;p++){const c=2+p*5;const dates=dateRange(cellText(ws.getCell(3,c)),Number(year));for(let j=0;j<5;j++)if(cellText(ws.getCell(4,c+j)).toUpperCase()!==BOARDS[j])throw Error('En-têtes de pension incorrects colonne '+(c+j));periods.push({c,dates})}
- const rates=[];for(let r=5;r<=14;r++){const room=cellText(ws.getCell(r,1)).toUpperCase().replace(/\s+/g,' ').trim();if(!room)continue;for(const p of periods)for(let j=0;j<5;j++){const s=cellText(ws.getCell(r,p.c+j));if(!s)continue;const n=Number(s.replace(/\s/g,'').replace(',','.'));if(!Number.isFinite(n)||n<0||n>100000)throw Error(`Tarif incorrect ligne ${r}, colonne ${p.c+j}`);rates.push({room_name:room,board:BOARDS[j],date_start:p.dates[0],date_end:p.dates[1],net_price:n})}}
+ const secondary=wb.getWorksheet('NON REMBOURSABLE');
+ if(secondary){for(const p of periods)for(let j=0;j<5;j++)if(cellText(secondary.getCell(4,p.c+j)).toUpperCase()!==BOARDS[j])throw Error('Pension incorrecte dans NON REMBOURSABLE');}
+ const rates=[];for(let r=5;r<=14;r++){
+  const room=cellText(ws.getCell(r,1)).toUpperCase().replace(/\s+/g,' ').trim();if(!room)continue;
+  for(const period of periods)for(let j=0;j<5;j++){
+   const parsePrice=(sheet)=>{if(!sheet)return null;const raw=cellText(sheet.getCell(r,period.c+j));if(!raw)return null;const n=Number(raw.replace(/\s/g,'').replace(',','.'));if(!Number.isFinite(n)||n<0||n>100000)throw Error(`Tarif incorrect : ${sheet.name}, ligne ${r}`);return n};
+   const refundable_price=parsePrice(ws),nonrefundable_price=parsePrice(secondary);
+   if(refundable_price===null&&nonrefundable_price===null)continue;
+   rates.push({room_name:room,board:BOARDS[j],date_start:period.dates[0],date_end:period.dates[1],net_price:refundable_price??nonrefundable_price,refundable_price,nonrefundable_price});
+  }
+ }
  if(!rates.length)throw Error('Aucun prix trouvé. Le modèle Excel est-il rempli ?');
  if(rates.length>3000)throw Error('Le fichier contient plus de 3 000 tarifs, limite de l’import Supabase.');
  const promotions=DEFAULT_PROMOS.map(p=>{const values=periods.map(period=>percent(cellText(ws.getCell(p.row,period.c))));const nonEmpty=values.filter(x=>x!==null);return {code:p.code,label:p.label,kind:p.kind,discount_percent:nonEmpty.length?nonEmpty[0]:0,periods:periods.filter((_,i)=>values[i]!==null).map((x)=>({date_start:x.dates[0],date_end:x.dates[1],discount_percent:values[periods.indexOf(x)]})),has_value:nonEmpty.length>0,variation:nonEmpty.some(x=>x!==nonEmpty[0])}});
@@ -42,13 +52,15 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  const response=await fetch(`${import.meta.env.BASE_URL}modele_tarifs_natbeds.xlsx`);
  if(!response.ok)throw Error('Modèle de grille introuvable sur le site');
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());const ws=wb.worksheets[0];
+ const secondary=wb.getWorksheet('NON REMBOURSABLE');
  const periodCols=[2,7,12,17,22,27];const periods=periodCols.map(c=>dateRange(cellText(ws.getCell(3,c)),Number(year)));
  const indexed=new Map(rows.map(r=>[`${r.room_name.trim().toUpperCase()}|${r.board}|${r.date_start}|${r.date_end}`,r]));
  for(let r=5;r<=14;r++){
   const room=cellText(ws.getCell(r,1)).toUpperCase().replace(/\s+/g,' ').trim();
   for(let k=0;k<periods.length;k++)for(let j=0;j<BOARDS.length;j++){
    const [start,end]=periods[k];const match=indexed.get(`${room}|${BOARDS[j]}|${start}|${end}`);
-   ws.getCell(r,periodCols[k]+j).value=match?Number(match.net_price):null;
+   ws.getCell(r,periodCols[k]+j).value=match?('refundable_price' in match?match.refundable_price:match.net_price):null;
+   if(secondary)secondary.getCell(r,periodCols[k]+j).value=match?.nonrefundable_price??null;
   }
  }
  for(const promo of DEFAULT_PROMOS){
@@ -60,9 +72,9 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
   }
  }
  const full=wb.addWorksheet('Historique des tarifs');
- full.addRow(['Hôtel','Chambre','Pension','Du','Au','Tarif net (EUR)']);
- for(const r of rows)full.addRow([hotel,r.room_name,r.board,r.date_start,r.date_end,Number(r.net_price)]);
- full.columns=[{width:32},{width:22},{width:14},{width:18},{width:18},{width:19}];
+ full.addRow(['Hôtel','Chambre','Pension','Du','Au','Tarif remboursable / nuit','Tarif non remboursable / nuit']);
+ for(const r of rows)full.addRow([hotel,r.room_name,r.board,r.date_start,r.date_end,r.refundable_price??r.net_price??null,r.nonrefundable_price??null]);
+ full.columns=[{width:32},{width:22},{width:14},{width:18},{width:18},{width:27},{width:30}];
  full.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
  full.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF082B55'}};
  const review=wb.addWorksheet('Contrôle export');

@@ -1,15 +1,14 @@
-# NATBEDS Premium V11 — B2B Hotel Booking Platform
+# NATBEDS Premium V12
 
-Projet de démonstration React/Vite sur GitHub Pages, avec Supabase Auth, PostgreSQL, Storage et Edge Functions.
+Plateforme B2B hôtelière : Admin, Agence et DMC/Partenaire, frontend React/Vite sur GitHub Pages et backend PostgreSQL/Auth/Storage/Edge Functions sur Supabase.
 
-**Installation : `INSTALLATION_V11.md`**
+**Commencez par `INSTALLATION_V12.md`.** Les migrations V12 sont à exécuter dans l'ordre après les migrations existantes ; les envoyer directement à la base de production sans sauvegarde est déconseillé.
 
-**Modifications : `CHANGEMENTS_V11.md`**
+- `CHANGEMENTS_V12.md` : liste des fonctionnalités et corrections.
+- `QA_V12.md` : tests vérifiés et étapes restant à tester.
+- `public/modele_tarifs_natbeds.xlsx` : grilles par nuit, remboursables / non remboursables, à positions identiques.
+- `public/NATBEDS_disponibilites_V12.xlsx` : calendrier / Stop Sale.
+- `supabase/migration_v12_coherence.sql` et `supabase/migration_v12_notifications.sql` : backend V12.
+- `supabase/functions/send-notifications-v12` et `dispatch-voucher` : Resend/vouchers nécessitant des secrets.
 
-**Vérifications : `QA_V11.md`**
-
-Nouveaux modules : Disponibilités & Stop Sale, import/export Excel de stock, tarifs remboursable/non remboursable, confirmation sur stock, demande manuelle, voucher PDF, invitations agence, FAQ, finance fournisseur à double validation et interface voyage bleu marine/or.
-
-L'archive conserve aussi les anciens modules et migrations nécessaires à la continuité d'une base déjà installée. Ne pas rejouer le schéma initial sur la base existante. Les tests de données/transactions doivent être réalisés sur Supabase avant usage.
-
-Aucun encaissement bancaire réel n'est initié par NATBEDS.
+**Aucun virement n'est initié par l'application** ; les opérations financières sont enregistrées, approuvées, rapprochées et confirmées dans NATBEDS. Ce ZIP n'a pas été déployé ni testé contre votre base de production.
