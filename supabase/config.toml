@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.dispatch-voucher]
 verify_jwt = false
+
+[functions.create-agency-collaborator-v12-2]
+verify_jwt = true

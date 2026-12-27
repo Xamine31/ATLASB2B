@@ -22,11 +22,11 @@ export default function ImageCarousel({images=[],alt='Photo',className='',onOpen
      <img src={current.url} alt={alt} loading="lazy"/>
     </button>
     {photos.length>1&&<>
-     <button type="button" className="nat-slider-arrow nat-slider-prev" onClick={()=>move(-1)} aria-label="Photo précédente"><ChevronLeft size={22}/></button>
-     <button type="button" className="nat-slider-arrow nat-slider-next" onClick={()=>move(1)} aria-label="Photo suivante"><ChevronRight size={22}/></button>
+     <button type="button" className="nat-slider-arrow nat-slider-prev" onClick={()=>move(-1)} aria-label="Photo précédente"><ChevronLeft size={27} strokeWidth={2.8}/></button>
+     <button type="button" className="nat-slider-arrow nat-slider-next" onClick={()=>move(1)} aria-label="Photo suivante"><ChevronRight size={27} strokeWidth={2.8}/></button>
     </>}
    </div>
-   {actions&&<div className="nat-slider-actions">{actions(current)}</div>}
+   {photos.length>1&&<div className="nat-slider-count" aria-live="polite">{index+1} / {photos.length}</div>}{actions&&<div className="nat-slider-actions">{actions(current)}</div>}
    {photos.length>1&&<div className="nat-slider-dots" aria-label="Choisir une photo">
     {photos.map((photo,i)=><button key={photo.url} type="button" className={index===i?'is-active':''} aria-label={`Afficher la photo ${i+1}`} aria-current={index===i?'true':undefined} onClick={()=>setIndex(i)}/>)}
    </div>}

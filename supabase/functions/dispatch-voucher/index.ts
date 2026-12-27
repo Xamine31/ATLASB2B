@@ -24,9 +24,10 @@ Deno.serve(async(request)=>{
   if(bookingError||b?.status!=='confirmed')return response({error:'Réservation non confirmée'},409);
   const [{data:agency},{data:hotel},{data:owners}]=await Promise.all([
    sb.from('agencies').select('name,logo_url_v11').eq('id',b.agency_id).single(),
-   sb.from('hotels').select('name,city,country').eq('id',b.hotel_id).single(),
+   sb.from('hotels').select('name,address,city,country').eq('id',b.hotel_id).single(),
    sb.from('profiles').select('email,avatar_url,display_name').eq('agency_id',b.agency_id).eq('agency_member_role_v11','manager').limit(1)
   ]);
+  const {data:details}=await sb.from('booking_guest_details_v8').select('guests,nationality,contact_email,contact_phone').eq('booking_id',b.id).maybeSingle();
   const email=owners?.[0]?.email;
   if(!email)throw Error('Adresse email du responsable agence absente');
   const {data:hotelOwner}=await sb.from('hotels').select('dmc_id').eq('id',b.hotel_id).single();
@@ -41,13 +42,29 @@ Deno.serve(async(request)=>{
   if(company)page.drawImage(company,{x:40,y:764,width:135,height:54});
   else page.drawText(clean(agency?.name||'AGENCE'),{x:40,y:784,font:bold,size:20,color:rgb(1,1,1)});
   page.drawText('HOTEL BOOKING VOUCHER',{x:41,y:762,font,size:11,color:rgb(.92,.8,.42)});
-  let y=695;const line=(label:string,value:unknown)=>{page.drawText(clean(label),{x:42,y,font,size:11,color:rgb(.37,.45,.52)});page.drawText(clean(value),{x:205,y,font:bold,size:12,color:rgb(.06,.17,.29)});y-=37;};
+  let y=699;const line=(label:string,value:unknown)=>{
+   const safe=clean(value);page.drawText(clean(label),{x:42,y,font,size:10,color:rgb(.37,.45,.52)});
+   const chunks=safe.match(/.{1,55}(?:\s|$)/g)||[safe];
+   for(const chunk of chunks.slice(0,2)){page.drawText(chunk.trim(),{x:205,y,font:bold,size:10,color:rgb(.06,.17,.29)});y-=15;}
+   y-=10;
+  };
   line('Agency',agency?.name);line('Confirmation',b.confirmation_code_v11||('NAT-'+b.id.slice(0,8).toUpperCase()));
-  line('Booking reference',b.id);line('Hotel',hotel?.name);line('Destination',`${hotel?.city||''}, ${hotel?.country||''}`);
-  line('Guest',b.guest_name);line('Check-in',b.checkin);line('Check-out',b.checkout);line('Room',b.room_name);line('Board',b.board);line('Rooms',b.room_count);
-  page.drawText('Hotel policies, taxes and check-in times may apply.',{x:42,y:y-12,font,size:10,color:rgb(.39,.43,.48)});
-  page.drawText('Cancellation / refund according to the booked rate conditions.',{x:42,y:y-29,font,size:10,color:rgb(.39,.43,.48)});
-  page.drawText('Valid ID may be requested upon check-in.',{x:42,y:y-46,font,size:10,color:rgb(.39,.43,.48)});
+  line('Booking reference',b.id);line('Hotel',hotel?.name);line('Hotel address',[hotel?.address,hotel?.city,hotel?.country].filter(Boolean).join(', '));
+  line('Main guest',b.guest_name);line('Check-in',b.checkin);line('Check-out',b.checkout);line('Room',b.room_name);line('Board',b.board);line('Rooms',b.room_count);
+  const guestList=Array.isArray(details?.guests)?details.guests:[];
+  if(guestList.length)line('Occupants',guestList.map((g:any)=>[g.first_name,g.last_name].filter(Boolean).join(' ')).join(' / '));
+  if(details?.nationality)line('Nationality',details.nationality);
+  if(details?.contact_phone)line('Contact phone',details.contact_phone);
+  // The supplier's specific cancellation conditions take precedence; do not promise unverified refund terms.
+  const terms=['Present this voucher and valid travel identification on arrival.',
+   'Check-in/out times, local taxes, deposits and supplements follow hotel policies.',
+   'Special requests are subject to hotel confirmation.',
+   'Cancellation / refunds follow the confirmed rate and supplier conditions.',
+   'Contact the booking agency before changing the stay or making new payments.'];
+  y=Math.max(y-2,127);if(y<200)y=200;
+  page.drawRectangle({x:35,y:y+8,width:525,height:15,color:rgb(.93,.96,.99)});
+  page.drawText('IMPORTANT INFORMATION',{x:42,y:y+12,font:bold,size:10,color:rgb(.06,.2,.35)});
+  terms.forEach((text,i)=>page.drawText(text,{x:42,y:y-10-i*17,font,size:9,color:rgb(.39,.43,.48)}));
   page.drawText('Reservation made via NATBEDS',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
   const bytes=await pdf.save();const path=`${b.agency_id}/${b.id}.pdf`;
   const {error:storageError}=await sb.storage.from('natbeds-vouchers').upload(path,bytes,{contentType:'application/pdf',upsert:true});

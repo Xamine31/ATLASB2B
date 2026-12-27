@@ -25,6 +25,7 @@ import './style.css';
 import './nat-v11.css';
 import './nat-v12.css';
 import './nat-v12-1.css';
+import './nat-v12-2.css';
 
 const cn=(...v)=>v.filter(Boolean).join(' ');
 const $=async (promise)=>{const {data,error}=await promise;if(error)throw new Error(error.message);return data};
@@ -36,7 +37,7 @@ function App(){
  useEffect(()=>{if(!profile?.id||!supabase)return;supabase.from('profiles').update({preferred_language:lang}).eq('id',profile.id).then(()=>{})},[lang,profile?.id]);
  const notify=(message)=>{setNotice(message);setErr('');setRefresh(n=>n+1)},fail=ex=>{const message=ex?.message||String(ex);console.error('[NATBEDS]',ex);setErr(/supabase|postgres|database|schema cache|row.level security|permission denied|sqlstate|invalid input syntax|\bRPC\b|\bJWT\b/i.test(message)?'Cette opération n’a pas pu aboutir. Réessayez ou contactez le support NATBEDS.':message);setNotice('')};
  const reload=()=>setRefresh(n=>n+1);
- useEffect(()=>{let mounted=true;setAgencyName('');if(profile?.role!=='agency'||!profile.agency_id)return;supabase.from('agencies').select('name').eq('id',profile.agency_id).maybeSingle().then(({data,error})=>{if(mounted&&!error)setAgencyName(data?.name||'')});return()=>{mounted=false}},[profile?.id,profile?.role,profile?.agency_id]);
+ useEffect(()=>{let mounted=true;setAgencyName('');if(profile?.role!=='agency'||!profile.agency_id)return;supabase.from('agencies').select('name').eq('id',profile.agency_id).maybeSingle().then(({data,error})=>{if(mounted&&!error)setAgencyName(data?.name||'')});return()=>{mounted=false}},[profile?.id,profile?.role,profile?.agency_id,refresh]);
  const navigate=(path)=>{window.location.hash='#'+path;setMobileMenu(false);setErr('');window.scrollTo({top:0,behavior:'instant'})};
  useEffect(()=>{const sync=()=>setRoute(normalizeRoute());window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  useEffect(()=>{

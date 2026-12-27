@@ -1,3 +1,7 @@
+# NATBEDS Premium V12.2
+
+Voir `CHANGEMENTS_V12_2.md`, `INSTALLATION_V12_2.md` et `QA_V12_2.md` pour le dernier lot.
+
 # NATBEDS Premium V12.1 — refonte expérience hôtels et réservation
 
 # NATBEDS Premium V12
