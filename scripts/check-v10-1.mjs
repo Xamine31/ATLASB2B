@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const src=file=>fs.readFileSync(file,'utf8');
 const finance=src('src/FinancePanel.jsx'),styles=src('src/style.css'),workspace=src('src/HotelWorkspace.jsx'),excel=src('src/excel.js'),sql=src('supabase/migration_v10_1_rates.sql');
-for(const key of ['readAll','setInterval','visibilitychange','balanceHolds','matchesAgency','exportControl(payables)','URL.revokeObjectURL','document.body.appendChild'])assert(finance.includes(key),`Finance missing ${key}`);
+for(const key of ['readAll','setInterval','visibilitychange','const holds=data.holds.filter', 'const balance=sum(data.entries)','exportControl(payables)','URL.revokeObjectURL','document.body.appendChild'])assert(finance.includes(key),`Finance missing ${key}`);
 assert(!finance.includes("limit(100)"),'Do not cap booking aggregation to 100');
 assert(!finance.includes('wallet_summary_v7'),'Client should aggregate only from same filtered source in V10.1');
 assert(workspace.includes('allHotelRates(selected.id)'),'Paginated rate reads missing');
