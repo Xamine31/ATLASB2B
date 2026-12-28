@@ -1,0 +1,10 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const rate=fs.readFileSync('src/RateVariantsPanel.jsx','utf8');
+const inv=fs.readFileSync('src/AvailabilityPanel.jsx','utf8');
+assert(rate.includes('Sélectionner une chambre')&&rate.includes('Sélectionner une période'),'Missing rate selectors');
+assert(rate.includes('visibleRates.map')&&!rate.includes('rows.map(r=><tr'),'Prices must be shown after selection');
+assert(inv.includes("wb.getWorksheet('CALENDRIER')")&&inv.includes("wb.getWorksheet('STOP SALE')"),'Calendar template required');
+assert(!inv.includes("wb.addWorksheet('Donnees')"),'Do not recreate legacy Donnees sheet');
+assert(inv.includes('Aucune quantité ou modification Stop Sale'),'Blank imports should not overwrite stock');
+for(const filename of ['public/modele_tarifs_natbeds.xlsx','public/NATBEDS_disponibilites_V12.xlsx'])assert(fs.statSync(filename).size>5000,`Missing ${filename}`);
+console.log('NATBEDS V12.6: rate filters and calendar-only availability passed');

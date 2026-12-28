@@ -123,3 +123,12 @@ html{scroll-padding-top:95px}
 [dir=rtl] .nbx-hotel-info,[dir=rtl] .nbx-booking-pane{text-align:right}
 [dir=rtl] .nbx-final-grid>strong{text-align:left}
 @media(prefers-reduced-motion:reduce){.nbx-journey *,.app-frame .v9-sidebar .nav{scroll-behavior:auto!important;transition:none!important}}
+
+/* V12.6 · Consultation des tarifs à la demande */
+.nat-rates-browser .nat-rates-selectors {margin:16px 0;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.nat-rates-browser .nat-rates-selectors select {width:100%;min-width:0}
+.nat-rates-browser .nat-rates-summary {display:inline-flex;white-space:nowrap;align-items:center;padding:7px 12px;border:1px solid #d6e5f1;border-radius:20px;background:#eff6fc;color:#173f68;font-size:.81rem;font-weight:650}
+.nat-rates-browser .nat-rates-empty {padding:26px 18px;text-align:center;border:1px dashed #b6cadd;border-radius:14px;background:#f7fafc;color:#42617b}
+.nat-rates-browser .nat-rates-selection {margin:4px 0 12px;color:#234862}
+.nat-rates-browser td input {min-width:110px;max-width:180px}
+@media (max-width:700px){.nat-rates-browser .nat-rates-selectors {grid-template-columns:1fr}.nat-rates-browser .row-between {align-items:flex-start;gap:12px;flex-wrap:wrap}}
