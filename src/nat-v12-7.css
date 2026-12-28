@@ -1,0 +1,31 @@
+/* NATBEDS V12.7 — bandeau de recherche compact et aligné. */
+@media (min-width:1201px){
+ .nbx-unified-search{max-width:1450px;margin-inline:auto!important}
+ .nbx-unified-search .nbx-searchbox{grid-template-columns:minmax(180px,2fr) repeat(3,minmax(115px,1fr)) minmax(124px,.85fr);gap:10px!important;padding:10px 14px!important;align-items:end!important}
+ .nbx-unified-search .nbx-filters{display:grid!important;grid-template-columns:minmax(145px,auto) repeat(4,minmax(125px,1fr)) auto;gap:10px!important;padding:8px 14px 11px!important;align-items:end!important}
+ .nbx-unified-search .nbx-filter-heading{align-self:center;white-space:nowrap;min-width:0!important;margin:0!important}
+ .nbx-unified-search .nbx-filters label{min-width:0!important;width:100%;margin:0!important}
+ .nbx-unified-search .nbx-reset{align-self:end;white-space:nowrap}
+}
+@media (min-width:851px) and (max-width:1200px){
+ .nbx-unified-search .nbx-searchbox{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;padding:10px 12px!important}
+ .nbx-unified-search .nbx-searchbox .nbx-destination{grid-column:span 2!important}
+ .nbx-unified-search .nbx-search-button{grid-column:auto!important}
+ .nbx-unified-search .nbx-filters{padding:9px 12px!important;gap:8px!important}
+ .nbx-unified-search .nbx-filter-heading{width:100%;justify-content:space-between}
+}
+.nbx-unified-search .nbx-searchbox label,.nbx-unified-search .nbx-filters label{font-size:11.5px!important;line-height:1.25!important;gap:5px!important;justify-content:end;margin:0!important}
+.nbx-unified-search .nbx-searchbox label>span{display:flex;align-items:center;gap:5px;line-height:1.25;min-height:17px;font-size:11.5px;white-space:normal}
+.nbx-unified-search .nbx-searchbox label>span svg{width:14px;height:14px;flex-shrink:0}
+.nbx-unified-search input,.nbx-unified-search select{height:38px!important;min-height:38px!important;max-height:42px;padding:7px 9px!important;font-size:13px!important;line-height:1.25!important}
+.nbx-unified-search .nbx-search-button,.nbx-unified-search .nbx-reset{height:38px;min-height:38px!important;padding:7px 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;font-size:12px!important;line-height:1.2!important}
+.nbx-unified-search .nbx-filter-heading h3{line-height:1.2}
+@media (max-width:850px){
+ .nbx-unified-search .nbx-searchbox{gap:9px!important;padding:11px 12px!important}
+ .nbx-unified-search .nbx-filters{gap:8px!important;padding:9px 12px 12px!important}
+ .nbx-unified-search .nbx-search-button{height:42px;min-height:42px!important}
+}
+@media (max-width:650px){
+ .nbx-unified-search input,.nbx-unified-search select{height:44px!important;min-height:44px!important;font-size:16px!important}
+ .nbx-unified-search .nbx-search-button{min-height:44px!important}
+}

@@ -1,7 +1,7 @@
 {
-  "name": "natbeds-premium-v12-6",
+  "name": "natbeds-premium-v12-7",
   "private": true,
-  "version": "12.6.0",
+  "version": "12.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
