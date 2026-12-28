@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {ChevronLeft,ChevronRight,Image as ImageIcon} from 'lucide-react';
 
 // A single reusable gallery for hotel and room detail pages and editors.
-export default function ImageCarousel({images=[],alt='Photo',className='',onOpen,actions,emptyMessage='Aucune photo disponible'}){
+export default function ImageCarousel({images=[],alt='Photo',className='',onOpen,actions,showCount=true,emptyMessage='Aucune photo disponible'}){
  const photos=useMemo(()=>images.filter(x=>x?.url).filter((x,i,arr)=>arr.findIndex(y=>y.url===x.url)===i),[images]);
  const [index,setIndex]=useState(0);
  const touch=useRef(null);
@@ -26,9 +26,9 @@ export default function ImageCarousel({images=[],alt='Photo',className='',onOpen
      <button type="button" className="nat-slider-arrow nat-slider-next" onClick={()=>move(1)} aria-label="Photo suivante"><ChevronRight size={27} strokeWidth={2.8}/></button>
     </>}
    </div>
-   {photos.length>1&&<div className="nat-slider-count" aria-live="polite">{index+1} / {photos.length}</div>}{actions&&<div className="nat-slider-actions">{actions(current)}</div>}
+   {showCount&&photos.length>1&&<div className="nat-slider-count" aria-live="polite">{index+1} / {photos.length}</div>}{actions&&<div className="nat-slider-actions">{actions(current)}</div>}
    {photos.length>1&&<div className="nat-slider-dots" aria-label="Choisir une photo">
-    {photos.map((photo,i)=><button key={photo.url} type="button" className={index===i?'is-active':''} aria-label={`Afficher la photo ${i+1}`} aria-current={index===i?'true':undefined} onClick={()=>setIndex(i)}/>)}
+    {photos.map((photo,i)=>({photo,i})).filter(({i})=>photos.length<=7 || Math.abs(i-index)<=2 || i===0 || i===photos.length-1).map(({photo,i})=><button key={photo.url} type="button" className={index===i?'is-active':''} aria-label={`Afficher la photo ${i+1}`} aria-current={index===i?'true':undefined} onClick={()=>setIndex(i)}/>)}
    </div>}
   </>:<div className="nat-slider-empty"><ImageIcon size={28}/><span>{emptyMessage}</span></div>}
  </div>

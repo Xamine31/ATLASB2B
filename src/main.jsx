@@ -27,6 +27,7 @@ import './nat-v12.css';
 import './nat-v12-1.css';
 import './nat-v12-2.css';
 import './nat-v12-3.css';
+import './nat-v12-5.css';
 
 const cn=(...v)=>v.filter(Boolean).join(' ');
 const $=async (promise)=>{const {data,error}=await promise;if(error)throw new Error(error.message);return data};

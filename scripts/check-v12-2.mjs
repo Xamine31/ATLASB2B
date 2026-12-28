@@ -10,7 +10,7 @@ for(const name of fs.readdirSync('src').filter(x=>/\.(js|jsx)$/.test(x))){
 const src=Object.fromEntries(['SearchJourney.jsx','FinancePanel.jsx','AgencyTeam.jsx','VoucherPanel.jsx','AccountSettings.jsx','PartnersPages.jsx','SupportFAQ.jsx'].map(n=>[n,fs.readFileSync('src/'+n,'utf8')]));
 const sql=fs.readFileSync('supabase/migration_v12_2_credit_agence.sql','utf8');
 const checks={
- 'search bar only on results':src['SearchJourney.jsx'].includes('!selected&&<form className="nbx-searchbox"'),
+ 'search bar only on results':(src['SearchJourney.jsx'].includes('!selected&&<form className="nbx-searchbox"') || src['SearchJourney.jsx'].includes('!selected&&<div className="nbx-unified-search"')),
  'room category dropdown':src['SearchJourney.jsx'].includes('<label>Catégorie de chambre<select'),
  'change dates on hotel page':src['SearchJourney.jsx'].includes('applyStayDates'),
  'credit limit validated in SQL transaction':sql.includes('IF v_available-v_needed < -v_credit_limit'),

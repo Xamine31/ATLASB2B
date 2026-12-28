@@ -26,3 +26,11 @@ Plateforme B2B hôtelière : Admin, Agence et DMC/Partenaire, frontend React/Vit
 - `AUDIT_V12_VERS_V12_1.md` : analyse point par point du cahier des charges V12.
 - `INSTALLATION_V12_1.md` : installation et recette.
 - `QA_V12_1.md` : tests et limites.
+
+
+## V12.4 — Barre de recherche unifiée
+Consulter CHANGEMENTS_V12_4.md. Aucune migration SQL nécessaire.
+
+
+## V12.5
+Voir `CHANGEMENTS_V12_5.md` et `INSTALLATION_V12_5.md` pour l’harmonisation graphique multi-appareils.
