@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {FileText,Download} from 'lucide-react';
 import {supabase} from './supabase';
+import {jsPDF} from 'jspdf';
 
 // Les requêtes utilisent les droits RLS et sont, en plus, restreintes au périmètre du compte.
 const amount=v=>Math.round(Number(v||0)*100)/100;
@@ -182,6 +183,6 @@ function printReport(jsPDF,d){
 }
 export default function FinanceReport({profile,fail}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
- const generate=async()=>{if(busy)return;setBusy(true);setError('');try{const data=await getData(profile);const {jsPDF}=await import('jspdf');printReport(jsPDF,data)}catch(ex){setError(ex.message||'La génération du rapport a échoué.');fail?.(ex)}finally{setBusy(false)}};
+ const generate=async()=>{if(busy)return;setBusy(true);setError('');try{const data=await getData(profile);printReport(jsPDF,data)}catch(ex){setError(ex.message||'La génération du rapport a échoué.');fail?.(ex)}finally{setBusy(false)}};
  return <section className="card natstay-report-card"><div><h3><FileText size={20} style={{verticalAlign:'middle',marginRight:8}}/> Rapport financier PDF</h3><p>{profile.role==='admin'?'Synthèse des transactions, des réservations par hôtel, des marges indicatives et des règlements fournisseurs.':profile.role==='dmc'?'Suivi de vos hôtels, réservations, montants contractuels et règlements.':'Bilan de vos réservations par hôtel, de votre crédit, de vos rechargements et des remboursements.'}</p>{error&&<p role="alert" className="alert bad">{error}</p>}</div><div className="report-actions"><span className="report-period-label">Période : 30 derniers jours</span><button className="primary" disabled={busy} type="button" onClick={generate}><Download size={17}/>{busy?'Génération…':'Télécharger le rapport PDF'}</button></div></section>;
 }

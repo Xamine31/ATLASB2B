@@ -1,4 +1,4 @@
-name: Deploy NATSTAY V12.8 to GitHub Pages
+name: Deploy NATSTAY V12.9.4 to GitHub Pages
 
 on:
   push:
@@ -24,9 +24,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      # "npm ci" exige un package-lock.json. Cette version fonctionne aussi sans lockfile.
+      # Installation reproductible via package-lock.json.
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Check required Supabase variables
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
@@ -37,7 +37,7 @@ jobs:
           case "$VITE_SUPABASE_URL" in https://*) ;; *) echo "::error::VITE_SUPABASE_URL doit commencer par https://"; exit 1 ;; esac
           echo "Variables publiques detectees (valeurs masquees)."
       - name: Validate platform structure
-        run: npm run check:v10-1 && npm run check:v11 && npm run check:v12 && npm run check:v12-1 && npm run check:v12-8
+        run: npm run check:v10-1 && npm run check:v11 && npm run check:v12 && npm run check:v12-1 && npm run check:v12-8 && npm run check:v12-9 && npm run check:v12-9-3 && npm run check:v12-9-4
       - name: Build
         run: npm run build
         env:

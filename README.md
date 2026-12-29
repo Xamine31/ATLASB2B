@@ -32,3 +32,5 @@ Ne considérez pas cette version comme prête pour une exploitation commerciale 
 
 
 V12.9.3 : dégradé latéral, logo recadré et monogramme NS, audit des traductions. Voir CHANGEMENTS_V12_9_3.md.
+
+V12.9.4 : correctif chargement PDF, vérification des assets et restauration optionnelle des permissions. Voir INSTALLATION_V12_9_4.md.

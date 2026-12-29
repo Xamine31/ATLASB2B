@@ -5,5 +5,5 @@ if (process.env.GITHUB_PAGES === 'true' && !repo) throw Error('GITHUB_REPOSITORY
 export default defineConfig({
   plugins: [react()],
   base: process.env.GITHUB_PAGES === 'true' ? `/${repo}/` : '/',
-  build: {outDir:'dist',emptyOutDir:true}
+  build: {outDir:'dist',emptyOutDir:true,manifest:true}
 });

@@ -9,6 +9,6 @@ assert(report.includes("eq('agency_id',profile.agency_id)")&&report.includes("eq
 assert(report.includes('allRows(')&&report.includes('chunkRows('),'Lecture paginée et requêtes ciblées absentes');
 assert(report.includes('range(offset,offset+499)')&&report.includes('100000'),'Pagination manquante');
 assert(finance.includes('<FinanceReport profile={profile}')&&partner.includes('<FinanceReport profile={profile}'),'Accès rapport non intégré dans toutes les finances');
-assert(report.includes("await import('jspdf')")&&report.includes('RÉSERVATIONS PAR HÔTEL'),'PDF statistiques manquant');
+assert(report.includes("import {jsPDF} from 'jspdf'")&&report.includes('RÉSERVATIONS PAR HÔTEL'),'PDF statistiques manquant');
 assert(read('src/natstay.css').includes('natstay-amenities-editor'),'Équipements non stylisés');
 console.log('NATSTAY V12.9: 9 contrôles structurels réussis.');
