@@ -29,3 +29,6 @@ NATSTAY Premium V12.8 (issue de la V12.7). Interface React/Vite sur GitHub Pages
 Les anciens noms SQL/Edge Function/Storage et les secrets contenant « NATBEDS » sont conservés **en interne** afin de ne pas perdre l'historique des réservations et des utilisateurs. L'identité affichée aux partenaires est NATSTAY.
 
 Ne considérez pas cette version comme prête pour une exploitation commerciale avant validation des réservations, de l'envoi des deux PDF et des mentions obligatoires de facturation.
+
+
+V12.9.3 : dégradé latéral, logo recadré et monogramme NS, audit des traductions. Voir CHANGEMENTS_V12_9_3.md.

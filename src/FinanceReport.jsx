@@ -28,6 +28,12 @@ async function chunkRows(table,columns,key,ids){
  }
  return out;
 }
+// Lecture contrôlée des montants fournisseurs : les tarifs nets ne sont jamais exposés aux agences.
+async function financeRows(functionName){
+ const {data,error}=await supabase.rpc(functionName);
+ if(error)throw new Error('Données du rapport : '+error.message);
+ return data||[];
+}
 // Fenêtre glissante exacte de 30 jours, à l'instant de la génération du PDF.
 function reportWindow(){
  const end=new Date();
@@ -53,7 +59,7 @@ async function getData(profile){
  if(role==='admin'){
   [hotels,bookings,entries,topups,payables]=await Promise.all([
    allRows('hotels','id,name,dmc_id',q=>q,'name'),
-   allRows('booking_requests','id,hotel_id,agency_id,status,total_eur,net_total_eur,created_at'),
+   financeRows('natstay_report_bookings_v12_9_2'),
    allRows('wallet_entries','id,agency_id,entry_type,amount_eur,created_at'),
    allRows('wallet_topup_requests','id,agency_id,amount_eur,status,created_at'),
    allRows('supplier_payables','id,booking_id,amount_eur,status,created_at')
@@ -62,7 +68,7 @@ async function getData(profile){
  }else if(role==='agency'){
   if(!profile.agency_id)throw Error('Aucune agence associée à ce compte.');
   [bookings,entries,topups]=await Promise.all([
-   allRows('booking_requests','id,hotel_id,status,total_eur,net_total_eur,created_at',q=>q.eq('agency_id',profile.agency_id)),
+   allRows('booking_requests','id,hotel_id,status,total_eur,created_at',q=>q.eq('agency_id',profile.agency_id)),
    allRows('wallet_entries','id,entry_type,amount_eur,created_at',q=>q.eq('agency_id',profile.agency_id)),
    allRows('wallet_topup_requests','id,amount_eur,status,created_at',q=>q.eq('agency_id',profile.agency_id))
   ]);
@@ -73,8 +79,8 @@ async function getData(profile){
  }else if(role==='dmc'){
   if(!profile.dmc_id)throw Error('Aucun DMC/Partenaire associé à ce compte.');
   hotels=await allRows('hotels','id,name,dmc_id',q=>q.eq('dmc_id',profile.dmc_id),'name');
-  bookings=await chunkRows('booking_requests','id,hotel_id,status,total_eur,net_total_eur,created_at','hotel_id',hotels.map(h=>h.id));
-  payables=await chunkRows('supplier_payables','id,booking_id,amount_eur,status,created_at','booking_id',bookings.map(b=>b.id));
+  bookings=await financeRows('natstay_report_bookings_v12_9_2');
+  payables=await financeRows('natstay_report_payables_v12_9_2');
   const {data,error}=await supabase.from('dmcs').select('name').eq('id',profile.dmc_id).single();
   if(error)throw new Error('Nom partenaire : '+error.message);
   account=data?.name||'Mon DMC/Partenaire';

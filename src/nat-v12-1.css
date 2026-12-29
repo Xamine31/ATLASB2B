@@ -58,5 +58,5 @@
 
 /* Compact navigation uses a legible monogram instead of cropping the horizontal logo. */
 .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{display:none!important}
-.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact::after{content:"NB";font-weight:900;font-size:23px;letter-spacing:-.06em;color:#f0bb58;display:grid;place-items:center}
+.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact::after{content:"NS";font-weight:900;font-size:23px;letter-spacing:-.06em;color:#f0bb58;display:grid;place-items:center}
 @media(max-width:850px){.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{display:block!important}.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact::after{content:none}}

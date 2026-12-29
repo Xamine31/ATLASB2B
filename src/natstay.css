@@ -57,3 +57,51 @@
 .app-frame .outline-btn:hover{border-color:#d6a652!important;background:#fff9ed!important}
 .app-frame .eyebrow{color:#ac7d32}
 .app-frame .nat-welcome .eyebrow,.app-frame .finance-banner .eyebrow{color:#f3cd81}
+
+
+/* NATSTAY V12.9.3 — sidebar identity: user-approved crown logo and new NS monogram. */
+.app-frame .v9-sidebar{
+ background:linear-gradient(155deg,#06162f 0%,#0b325f 43%,#175589 74%,#0c315b 100%)!important;
+ background-attachment:local!important;
+}
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;max-width:100%!important;
+ height:118px!important;min-height:118px!important;max-height:118px!important;
+ margin:1px 0 12px!important;padding:5px 8px!important;
+ border-radius:14px!important;border:1px solid rgba(232,188,106,.35)!important;
+ background:linear-gradient(135deg,#04132b,#092749)!important;
+ box-shadow:0 6px 21px rgba(0,8,27,.18)!important;overflow:hidden!important;
+}
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{
+ display:block!important;width:100%!important;height:100%!important;max-height:108px!important;
+ object-fit:contain!important;object-position:center center!important;
+}
+/* Compact desktop sidebar: do not squeeze the full wordmark into 76px. */
+@media (min-width:851px){
+ .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{
+  height:62px!important;min-height:62px!important;max-height:62px!important;
+  width:58px!important;margin:2px auto 15px!important;padding:0!important;
+  border-radius:14px!important;
+  background:linear-gradient(140deg,#123b65,#061b37)!important;
+ }
+ .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{display:none!important}
+ .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact::after{
+  content:"NS"!important;display:grid!important;place-items:center!important;
+  color:#edc477!important;font-family:Georgia,serif!important;font-size:23px!important;
+  font-weight:700!important;letter-spacing:-.08em!important;
+ }
+}
+/* In mobile drawer the full wordmark is displayed again. */
+@media (max-width:850px){
+ .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact,
+ .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{
+  height:108px!important;min-height:108px!important;max-height:108px!important;
+  width:100%!important;margin:1px 0 12px!important;padding:5px 8px!important;
+ }
+ .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11,
+ .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{
+  display:block!important;max-height:99px!important;width:100%!important;object-fit:contain!important;
+ }
+ .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact::after{content:none!important;display:none!important}
+}
