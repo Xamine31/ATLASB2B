@@ -13,5 +13,5 @@ assert(!/select\([^)]*net_total_eur/.test(main),'Frontend must not read supplier
 assert(!main.includes("['ratehawk','RateHawk simulé'"),'Simulator navigation still active');
 assert(!main.includes("['suppliers','Fournisseurs API'"),'Supplier management navigation still active');
 assert(!search.includes('demo_ratehawk_resolve_v8'),'Simulator booking calls still active');
-for(const f of ['public/natbeds-logo.png','public/modele_tarifs_natbeds.xlsx','public/exemple_tarifs_fictifs.xlsx','src/ApiStatus.jsx','supabase/migration_v10_natbeds.sql'])assert(fs.statSync(f).size>500,`Missing or empty ${f}`);
+for(const f of ['public/natbeds-logo.png','public/modele_tarifs_natstay.xlsx','public/exemple_tarifs_fictifs.xlsx','src/ApiStatus.jsx','supabase/migration_v10_natbeds.sql'])assert(fs.statSync(f).size>500,`Missing or empty ${f}`);
 console.log('NATBEDS V10: structural, roles, booking permissions, finance, search, locales, Excel, API status: OK');

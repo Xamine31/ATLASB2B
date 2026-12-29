@@ -28,7 +28,7 @@ function percent(s){if(s===null||s===undefined||s==='')return null;const normali
 export async function parseNatbeds(file,year){
  if(!Number.isInteger(Number(year))||year<2020||year>2100)throw Error('Année de saison invalide');
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const ws=wb.worksheets[0];
- if(!ws||cellText(ws.getCell(3,1)).toUpperCase()!=='ROOM TYPE')throw Error('Modèle NATBEDS non reconnu : A3 doit contenir ROOM TYPE');
+ if(!ws||cellText(ws.getCell(3,1)).toUpperCase()!=='ROOM TYPE')throw Error('Modèle NATSTAY non reconnu : A3 doit contenir ROOM TYPE');
  const periods=[];for(let p=0;p<6;p++){const c=2+p*5;const dates=dateRange(cellText(ws.getCell(3,c)),Number(year));for(let j=0;j<5;j++)if(cellText(ws.getCell(4,c+j)).toUpperCase()!==BOARDS[j])throw Error('En-têtes de pension incorrects colonne '+(c+j));periods.push({c,dates})}
  const secondary=wb.getWorksheet('NON REMBOURSABLE');
  if(secondary){for(const p of periods)for(let j=0;j<5;j++)if(cellText(secondary.getCell(4,p.c+j)).toUpperCase()!==BOARDS[j])throw Error('Pension incorrecte dans NON REMBOURSABLE');}
@@ -49,7 +49,7 @@ export async function parseNatbeds(file,year){
 export async function exportRates(hotel,rows,year=new Date().getFullYear(),promotions=[]){
  year=Number(year);if(!Number.isInteger(year)||year<2020||year>2100)throw Error('Année de grille incorrecte.');
  if(!Array.isArray(rows)||!rows.length)throw Error('Aucun tarif à exporter.');
- const response=await fetch(`${import.meta.env.BASE_URL}modele_tarifs_natbeds.xlsx`);
+ const response=await fetch(`${import.meta.env.BASE_URL}modele_tarifs_natstay.xlsx`);
  if(!response.ok)throw Error('Modèle de grille introuvable sur le site');
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());const ws=wb.worksheets[0];
  const secondary=wb.getWorksheet('NON REMBOURSABLE');
@@ -78,7 +78,7 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  full.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
  full.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF082B55'}};
  const review=wb.addWorksheet('Contrôle export');
- review.addRow(['NATBEDS · Contrôle de grille tarifaire']);
+ review.addRow(['NATSTAY · Contrôle de grille tarifaire']);
  review.addRow(['Hôtel',hotel]);review.addRow(['Année de départ',year]);
  review.addRow(['Nombre total de lignes en base',rows.length]);
  review.addRow(['Lignes de tarifs dans onglet détaillé',rows.length]);
@@ -87,5 +87,5 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  review.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
  review.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF173F68'}};
  const buffer=await wb.xlsx.writeBuffer();const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
- const a=document.createElement('a');a.href=url;a.download=`NATBEDS_tarifs_${hotel.replace(/[^a-z0-9]/gi,'_')}_${year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const a=document.createElement('a');a.href=url;a.download=`NATSTAY_tarifs_${hotel.replace(/[^a-z0-9]/gi,'_')}_${year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }

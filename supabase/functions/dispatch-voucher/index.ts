@@ -28,13 +28,20 @@ Deno.serve(async(request)=>{
    sb.from('profiles').select('email,avatar_url,display_name').eq('agency_id',b.agency_id).eq('agency_member_role_v11','manager').limit(1)
   ]);
   const {data:details}=await sb.from('booking_guest_details_v8').select('guests,nationality,contact_email,contact_phone').eq('booking_id',b.id).maybeSingle();
-  const email=owners?.[0]?.email;
-  if(!email)throw Error('Adresse email du responsable agence absente');
+  const email=owners?.[0]?.email||details?.contact_email;
+  if(!email)throw Error('Adresse email de l’agence absente');
   const {data:hotelOwner}=await sb.from('hotels').select('dmc_id').eq('id',b.hotel_id).single();
-  let otherRecipients:string[]=[];
-  if(hotelOwner?.dmc_id){const {data:partners}=await sb.from('profiles').select('email').eq('dmc_id',hotelOwner.dmc_id).eq('role','dmc');otherRecipients=(partners||[]).map((x:any)=>x.email).filter(Boolean)}
-  else{const {data:admins}=await sb.from('profiles').select('email').eq('role','admin');otherRecipients=(admins||[]).map((x:any)=>x.email).filter(Boolean)}
-  const recipients=[...new Set([email,...otherRecipients])];
+  const [{data:admins},{data:partners}]=await Promise.all([
+   sb.from('profiles').select('email').eq('role','admin'),
+   hotelOwner?.dmc_id?sb.from('profiles').select('email').eq('dmc_id',hotelOwner.dmc_id).eq('role','dmc'):Promise.resolve({data:[]})
+  ]);
+  // All three authorized parties are informed: agency, owning partner and administrators.
+  const recipients=[...new Set([email,details?.contact_email,...(partners||[]).map((x:any)=>x.email),...(admins||[]).map((x:any)=>x.email)].filter(Boolean))] as string[];
+  // A numbered invoice is prepared only after legal issuer and VAT settings are configured.
+  const {error:issueError}=await sb.rpc('natstay_ensure_invoice',{p_booking:b.id});
+  if(issueError)throw Error('Facturation NATSTAY : '+issueError.message);
+  const {data:invoice,error:invError}=await sb.from('natstay_booking_invoices').select('*').eq('booking_id',b.id).single();
+  if(invError||!invoice)throw Error('Facture de réservation indisponible');
   const pdf=await PDFDocument.create();const page=pdf.addPage([595,842]);const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
   page.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(0.03,0.17,0.33)});
   const embedLogo=async(address:string)=>{try{const r=await fetch(address);if(!r.ok)return null;const data=await r.arrayBuffer();const type=r.headers.get('content-type')||'';return type.includes('png')||address.endsWith('.png')?await pdf.embedPng(data):type.includes('jpeg')||address.endsWith('.jpg')?await pdf.embedJpg(data):null}catch{return null}};
@@ -71,16 +78,65 @@ Deno.serve(async(request)=>{
    'Changes and cancellations via the issuing agency / Modifications et annulations via l agence.',
    'Contractual supplier conditions take precedence / Les conditions confirmees du fournisseur prevalent.'];
   let ty=720;for(const term of terms){const words=clean(term).split(/\s+/);let part='';for(const word of words){if((part+' '+word).length>90){termsPage.drawText(part,{x:42,y:ty,font,size:9,color:rgb(.15,.26,.38)});ty-=16;part=word}else part=part?part+' '+word:word}if(part){termsPage.drawText(part,{x:42,y:ty,font,size:9,color:rgb(.15,.26,.38)});ty-=25}}
-  termsPage.drawText('Booking processed via NATBEDS / Reservation effectuee via NATBEDS',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
-  page.drawText('Booking processed via NATBEDS / Reservation effectuee via NATBEDS',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
-  const bytes=await pdf.save();const path=`${b.agency_id}/${b.id}.pdf`;
+  termsPage.drawText('Booking processed via NATSTAY / Reservation effectuee via NATSTAY',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
+  page.drawText('Booking processed via NATSTAY / Reservation effectuee via NATSTAY',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
+  const bytes=await pdf.save();
+  // A distinct invoice PDF, retaining the immutable invoice number and accounting snapshot.
+  const invoicePdf=await PDFDocument.create();
+  const invoicePage=invoicePdf.addPage([595,842]);
+  const ifont=await invoicePdf.embedFont(StandardFonts.Helvetica);
+  const ibold=await invoicePdf.embedFont(StandardFonts.HelveticaBold);
+  invoicePage.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(.03,.17,.33)});
+  invoicePage.drawText('NATSTAY - INVOICE / FACTURE',{x:40,y:791,font:ibold,size:20,color:rgb(1,1,1)});
+  invoicePage.drawText(clean(invoice.invoice_number),{x:40,y:764,font:ifont,size:13,color:rgb(.95,.76,.35)});
+  let iy=712;
+  const iline=(label:string,value:unknown)=>{
+   const txt=clean(value);
+   invoicePage.drawText(clean(label),{x:42,y:iy,font:ifont,size:10,color:rgb(.36,.43,.5)});
+   const chunks=txt.match(/.{1,55}(?:\s|$)/g)||[txt];
+   for(const chunk of chunks.slice(0,3)){
+    invoicePage.drawText(chunk.trim(),{x:220,y:iy,font:ibold,size:10,color:rgb(.07,.17,.3)});
+    iy-=15;
+   }
+   iy-=10;
+  };
+  iline('Invoice number / No facture',invoice.invoice_number);
+  iline('Issue date / Date d emission',String(invoice.issued_at||'').slice(0,10));
+  iline('Issuer / Emetteur',invoice.issuer_name);
+  iline('Issuer address / Adresse emetteur',invoice.issuer_address);
+  if(invoice.issuer_registration)iline('Registration / Immatriculation',invoice.issuer_registration);
+  if(invoice.issuer_tax_id)iline('Tax number / Identification fiscale',invoice.issuer_tax_id);
+  if(invoice.issuer_vat_number)iline('VAT number / No TVA',invoice.issuer_vat_number);
+  iline('Billed to / Agence',invoice.agency_name);
+  if(invoice.agency_address)iline('Billing address / Adresse',invoice.agency_address);
+  iline('Hotel / Etablissement',hotel?.name);
+  iline('Stay / Sejour',`${b.checkin} - ${b.checkout}`);
+  const nights=Math.round((Date.parse(b.checkout+'T00:00:00Z')-Date.parse(b.checkin+'T00:00:00Z'))/86400000);
+  iline('Quantity / Quantite',`${b.room_count||1} room(s) x ${nights} night(s)`);
+  iline('Booking reference / Reservation',b.id);
+  iline('Room and board / Chambre et pension',`${b.room_name} / ${b.board}`);
+  const eur=(n:unknown)=>new Intl.NumberFormat('en-US',{style:'currency',currency:invoice.currency||'EUR'}).format(Number(n||0));
+  iy-=10;
+  iline('Subtotal / Total HT',eur(invoice.subtotal_eur));
+  iline(`VAT / TVA (${invoice.vat_rate} %)`,eur(invoice.vat_amount_eur));
+  iline('TOTAL (tax included) / TTC',eur(invoice.total_eur));
+  invoicePage.drawText('Invoice issued via NATSTAY. Keep this document for your records.',{x:42,y:46,font:ifont,size:9,color:rgb(.36,.43,.5)});
+  const invoiceBytes=await invoicePdf.save();
+  const path=`${b.agency_id}/${b.id}.pdf`;
   const {error:storageError}=await sb.storage.from('natbeds-vouchers').upload(path,bytes,{contentType:'application/pdf',upsert:true});
   if(storageError)throw storageError;
-  const base64=btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''));
-  // Envoyer séparément pour ne pas révéler les adresses des autres destinataires.
+  const asBase64=(input:Uint8Array)=>{
+   let out='';for(let i=0;i<input.length;i+=8192)out+=String.fromCharCode(...input.slice(i,i+8192));
+   return btoa(out);
+  };
+  const attachments=[
+   {filename:`NATSTAY_voucher_${b.id.slice(0,8)}.pdf`,content:asBase64(bytes)},
+   {filename:`NATSTAY_facture_${invoice.invoice_number}.pdf`,content:asBase64(invoiceBytes)}
+  ];
+  // Separate sends protect other recipients' email addresses.
   for(const recipient of recipients){
-   const idempotency=`natbeds-${b.id}-${recipient.replace(/[^a-z0-9]/gi,'_')}`.slice(0,200);
-   const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${resend}`,'Content-Type':'application/json','Idempotency-Key':idempotency},body:JSON.stringify({from:sender,to:[recipient],subject:`NATBEDS - Voucher confirmé ${b.confirmation_code_v11||b.id.slice(0,8)}`,html:`<p>La réservation à ${clean(hotel?.name)} est confirmée. Votre voucher est en pièce jointe.</p><p>Booking confirmed at ${clean(hotel?.name)}. Your voucher is attached.</p>`,attachments:[{filename:`NATBEDS_${b.id.slice(0,8)}.pdf`,content:base64}]})});
+   const idempotency=`natstay-v128-${b.id}-${recipient.replace(/[^a-z0-9]/gi,'_')}`.slice(0,200);
+   const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${resend}`,'Content-Type':'application/json','Idempotency-Key':idempotency},body:JSON.stringify({from:sender,to:[recipient],subject:`NATSTAY - Réservation confirmée ${b.confirmation_code_v11||b.id.slice(0,8)}`,html:`<p>La réservation à ${clean(hotel?.name)} est confirmée. Votre voucher et votre facture sont en pièces jointes.</p><p>Booking confirmed at ${clean(hotel?.name)}. Your voucher and invoice are attached.</p>`,attachments})});
    if(!mail.ok)throw Error(`Service mail : ${mail.status}`);
   }
   await sb.from('voucher_outbox_v11').update({status:'sent',delivered_at:new Date().toISOString(),last_error:null}).eq('booking_id',b.id);

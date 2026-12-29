@@ -1,4 +1,4 @@
-/* NATBEDS V12.5 — Responsive design system. Overrides are grouped by component.
+/* NATSTAY V12.5 — Responsive design system. Overrides are grouped by component.
    No booking logic or financial logic is modified. */
 :root{--nat25-ink:#133755;--nat25-blue:#135d91;--nat25-gold:#e5ad39;--nat25-border:#dce7f0;--nat25-surface:#fff;--nat25-shadow:0 12px 32px rgba(13,50,82,.08)}
 *,*::before,*::after{box-sizing:border-box}

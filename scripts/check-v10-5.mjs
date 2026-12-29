@@ -26,5 +26,5 @@ assert(sql.includes('CREATE OR REPLACE FUNCTION public.admin_booking_profit_v10_
 assert(sql.includes('CREATE OR REPLACE FUNCTION public.import_hotel_excel_v6'),'import Excel propriété');
 assert(sql.includes('CREATE OR REPLACE FUNCTION public.delete_draft_hotel_v9'),'suppression propriété');
 assert(sql.includes('BEGIN;')&&sql.trim().endsWith('COMMIT;'),'migration transactionnelle');
-for(const file of ['public/modele_tarifs_natbeds.xlsx','public/exemple_tarifs_fictifs.xlsx'])assert(fs.existsSync(new URL('../'+file,import.meta.url)),file+' absent');
+for(const file of ['public/modele_tarifs_natstay.xlsx','public/exemple_tarifs_fictifs.xlsx'])assert(fs.existsSync(new URL('../'+file,import.meta.url)),file+' absent');
 console.log('NATBEDS V10.5: syntaxe, rôles, bénéfices, formulaires, galeries, import Excel et migration OK (contrôle statique)');

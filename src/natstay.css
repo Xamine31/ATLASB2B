@@ -1,0 +1,29 @@
+
+/* NATSTAY — équipements au sein du panneau Affiner la recherche */
+.natstay-amenities{grid-column:1/-1;border-top:1px solid #dfe7ef;padding-top:12px;margin-top:3px;min-width:0}
+.natstay-amenities>strong{display:block;color:#173f68;font-size:.86rem;margin-bottom:8px}
+.natstay-amenity-grid{display:flex;flex-wrap:wrap;gap:7px 12px;max-height:150px;overflow:auto;padding:3px 1px}
+.natstay-amenity-choice{display:inline-flex!important;align-items:center!important;gap:7px;cursor:pointer;background:#f6f9fc;padding:8px 11px;border:1px solid #dae4ed;border-radius:10px;font-size:.82rem;min-height:38px;max-width:100%;margin:0!important}
+.natstay-amenity-choice input{width:17px!important;height:17px!important;accent-color:#173f68;flex:0 0 auto;margin:0!important}
+.natstay-amenity-choice:has(input:checked){background:#e8f2fd;border-color:#94bce1}
+.natstay-documents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.natstay-documents .card{min-width:0}
+@media (max-width:600px){.natstay-amenity-grid{max-height:180px}.natstay-amenity-choice{font-size:.8rem}}
+
+/* NATSTAY V12.8 : filtre avancé replié à la demande sur tous les écrans. */
+.nbx-unified-search .nbx-filters{display:block!important;position:relative!important;grid-template-columns:none!important;min-height:0;}
+.nbx-unified-search .nbx-filter-heading{display:block!important;margin:0!important;grid-column:auto!important}
+.natstay-filter-trigger{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#173f68;text-align:left;font-size:.88rem;font-weight:700;cursor:pointer;padding:7px 3px;min-height:40px}
+.natstay-filter-trigger span{font-size:.77rem;font-weight:500;color:#576d81}
+.natstay-filter-trigger svg:last-child{margin-left:auto;transition:transform .18s ease;flex-shrink:0}
+.natstay-filter-trigger svg:last-child.is-open{transform:rotate(90deg)}
+.natstay-advanced-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:10px 0 2px}
+.natstay-advanced-filters[hidden]{display:none!important}
+.natstay-advanced-filters .natstay-amenities{grid-column:1/-1}
+.natstay-advanced-filters .nbx-reset{align-self:end}
+@media(max-width:1100px){.natstay-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.natstay-advanced-filters{grid-template-columns:minmax(0,1fr)}.natstay-advanced-filters .nbx-reset{width:100%}.natstay-amenity-grid{max-height:210px}}
+/* Original user's crown logo is fully visible, including the tagline. */
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{object-fit:contain!important;object-position:center!important;max-height:72px!important}
+.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{object-fit:contain!important;max-height:47px!important}
+.auth-hero .nat-auth-brand img{object-fit:contain!important;max-height:130px!important}

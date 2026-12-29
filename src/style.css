@@ -77,7 +77,7 @@ label{color:#385372}.pill{background:#E9F0F7;color:#1B4E7C}.active-pill{backgrou
 .v7-demo-foot{display:block;margin-top:14px}.v7-small-pill{background:#EEF4FA;color:#24547B}
 @media(max-width:850px){.sidebar{width:100%}.sidebar:after{display:none}.contract-grid{grid-template-columns:1fr}}
 
-/* NATBEDS V10.1 — recherche hôtelière : palette unique marine / orange. */
+/* NATSTAY V10.1 — recherche hôtelière : palette unique marine / orange. */
 .v7-journey{--search-navy:#173F68;--search-orange:#E47F32;--search-ink:#183854;--search-muted:#536A80;--search-border:#D8E4EE;--search-light:#F2F7FC;color:var(--search-ink)}
 .v7-journey .v7-intro{background:linear-gradient(112deg,#0E304F 0%,#173F68 60%,#235B86 100%);box-shadow:0 12px 30px #173F681C}
 .v7-journey .v7-intro .eyebrow,.v7-journey .v7-intro-icon{color:#FFB777}

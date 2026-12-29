@@ -21,7 +21,7 @@ const checks=[
  ['Hotel check-in and out settings',read('src/HotelWorkspace.jsx').includes('checkout_end_time')],
  ['Booking cancellation snapshot',sql.includes("'cancel_deadline_utc'")&&sql.includes("'refundable_cancel_hours'")],
  ['Agency collaborator CORS',read('supabase/functions/create-agency-collaborator-v12-2/index.ts').includes('x-client-info')],
- ['Bilingual client voucher',read('src/VoucherPanel.jsx').includes('HOTEL BOOKING VOUCHER')],
+ ['Bilingual client voucher',read('src/VoucherPanel.jsx').includes('HOTEL VOUCHER')],
  ['Bilingual server voucher',read('supabase/functions/dispatch-voucher/index.ts').includes('BON DE RESERVATION')]
 ];
 for(const [title,ok] of checks){assert.ok(ok,title);console.log('PASS',title)}

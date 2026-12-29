@@ -1,4 +1,4 @@
-/* NATBEDS V12.7 — bandeau de recherche compact et aligné. */
+/* NATSTAY V12.7 — bandeau de recherche compact et aligné. */
 @media (min-width:1201px){
  .nbx-unified-search{max-width:1450px;margin-inline:auto!important}
  .nbx-unified-search .nbx-searchbox{grid-template-columns:minmax(180px,2fr) repeat(3,minmax(115px,1fr)) minmax(124px,.85fr);gap:10px!important;padding:10px 14px!important;align-items:end!important}

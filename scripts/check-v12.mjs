@@ -10,5 +10,5 @@ if(sql.includes('PERFORM public.import_hotel_excel_v6'))errors.push('Unsafe lega
 for(const needle of ['natbeds_settings_v12','booking_notify_v12','notify_approval_v12'])if(!(sql+fs.readFileSync(path.join(root,'supabase/migration_v12_notifications.sql'),'utf8')).includes(needle))errors.push('SQL missing '+needle);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');if(!html.includes('/src/main.jsx'))errors.push('Source index must declare Vite entry');
 const wf=fs.readFileSync(path.join(root,'.github/workflows/deploy.yml'),'utf8');if(!wf.includes('path: ./dist'))errors.push('GitHub Pages workflow does not publish compiled dist');
-for(const asset of ['modele_tarifs_natbeds.xlsx','NATBEDS_disponibilites_V12.xlsx','natbeds-brand-v11.webp','natbeds-travel-hero.jpg'])if(!fs.existsSync(path.join(root,'public',asset)))errors.push('Missing '+asset);
+for(const asset of ['modele_tarifs_natstay.xlsx','NATSTAY_disponibilites_V12.xlsx','natstay-brand.webp','natbeds-travel-hero.jpg'])if(!fs.existsSync(path.join(root,'public',asset)))errors.push('Missing '+asset);
 console.log('NATBEDS V12 static check',count,errors.length?'ERRORS '+errors.length:'PASS');errors.forEach(e=>console.log('ERROR',e));if(errors.length)process.exit(1);

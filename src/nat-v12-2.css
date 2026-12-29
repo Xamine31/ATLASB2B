@@ -1,4 +1,4 @@
-/* NATBEDS V12.2 — ergonomie du parcours agence */
+/* NATSTAY V12.2 — ergonomie du parcours agence */
 .nbx-journey:not(:has(.nbx-hotel-head)) .nbx-searchbox{position:sticky!important;top:85px;z-index:29!important;margin-bottom:4px;box-shadow:0 12px 30px #102e4c30}
 .nbx-journey .nbx-results-layout>.nbx-filters{position:sticky;top:210px;align-self:start;max-height:calc(100vh - 155px);overflow-y:auto;scrollbar-width:thin}
 .nbx-edit-stay{width:fit-content;display:flex;align-items:center;gap:8px;border:1px solid #b6d2e8;background:white;color:#0c5281;border-radius:10px;padding:10px 12px;font-weight:750}

@@ -13,5 +13,5 @@ if(journey.includes('available.map(o=>{const key=o.room_name'))throw Error('Lega
 if(!journey.includes('Aucun rabais appliqué au prix bloqué'))throw Error('Promotion claims not guarded');
 const main=fs.readFileSync('src/main.jsx','utf8');
 if(!main.includes('natbeds-icon-v10-3.png'))throw Error('Small logo not referenced');
-for(const f of ['public/natbeds-icon-v10-3.png','public/natbeds-logo-v10-3.png','public/modele_tarifs_natbeds.xlsx','public/exemple_tarifs_fictifs.xlsx'])if(!fs.existsSync(f))throw Error(`Missing asset ${f}`);
+for(const f of ['public/natbeds-icon-v10-3.png','public/natbeds-logo-v10-3.png','public/modele_tarifs_natstay.xlsx','public/exemple_tarifs_fictifs.xlsx'])if(!fs.existsSync(f))throw Error(`Missing asset ${f}`);
 console.log('NATBEDS V10.3: JS/JSX syntax + progressive booking + assets PASS');

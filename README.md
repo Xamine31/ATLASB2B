@@ -1,9 +1,21 @@
-# NATBEDS Premium V12.6
+# NATSTAY — B2B Hotel & Travel Platform
 
-La V12.6 reprend la V12.5 et intègre les deux modèles Excel fournis par le client.
+NATSTAY Premium V12.8 (issue de la V12.7). Interface React/Vite sur GitHub Pages ; backend Auth, base PostgreSQL, Storage et Edge Functions sur Supabase.
 
-- Tarifs : sélection d’une chambre et d’une période prédéfinies avant affichage des prix.
-- Disponibilités : onglets CALENDRIER et STOP SALE sans feuille « Donnees » vide ; import/export cohérent.
-- Les règles de réservation, de crédit et les migrations SQL demeurent celles de la V12.5.
+## Installer
+1. **Lire `INSTALLATION_V12_8.md` en entier.**
+2. Sauvegarder la base et le dépôt, travailler d'abord sur un environnement de test.
+3. Exécuter `supabase/migration_v12_8_natstay.sql` puis configurer la facturation.
+4. Redéployer la fonction `dispatch-voucher` pour ajouter le PDF de facture aux emails.
+5. Déployer le frontend depuis GitHub Actions et exécuter les tests.
 
-Voir `CHANGEMENTS_V12_6.md`, `INSTALLATION_V12_6.md`, `QA_V12_6.md`.
+## Documents utiles
+- `CHANGEMENTS_V12_8.md` — périmètre et corrections.
+- `QA_V12_8.md` — tests effectués, limites et tests à réaliser.
+- `public/modele_tarifs_natstay.xlsx` — modèle saisonnier, prix remboursables et non remboursables par nuitée.
+- `public/NATSTAY_disponibilites_V12.xlsx` — modèle calendrier et Stop Sale.
+
+## Compatibilité
+Les anciens noms SQL/Edge Function/Storage et les secrets contenant « NATBEDS » sont conservés **en interne** afin de ne pas perdre l'historique des réservations et des utilisateurs. L'identité affichée aux partenaires est NATSTAY.
+
+Ne considérez pas cette version comme prête pour une exploitation commerciale avant validation des réservations, de l'envoi des deux PDF et des mentions obligatoires de facturation.

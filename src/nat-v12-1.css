@@ -1,4 +1,4 @@
-/* NATBEDS V12.1 — nouvelle expérience hôtelière, indépendante des classes V7 */
+/* NATSTAY V12.1 — nouvelle expérience hôtelière, indépendante des classes V7 */
 :root{--nbx-navy:#092a51;--nbx-blue:#165586;--nbx-gold:#e5ad3c;--nbx-ink:#102842;--nbx-muted:#62768b;--nbx-line:#e4eaf2;--nbx-bg:#f5f8fc}
 .app-frame .v9-sidebar{background:linear-gradient(164deg,#061e43 0%,#104e7d 48%,#226d9b 100%)!important}
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{width:100%!important;height:74px!important;min-height:74px!important;max-height:74px!important;padding:12px 9px!important;border-radius:12px!important;background:#082548!important;border:1px solid #ffffff30!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
