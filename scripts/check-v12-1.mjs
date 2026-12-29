@@ -15,7 +15,7 @@ for(const [check,works] of Object.entries({
  'no redundant inventory sidebar links':!main.includes("['availability','Disponibilités'")&&!main.includes("['rates-v11','Tarifs remboursables'"),
  'agency company sourced from organization':main.includes("from('agencies').select('name')")&&main.includes('agencyName'),
  'logo uncropped':css.includes('object-fit:contain!important'),
- 'travel background packaged':fs.existsSync('src/natbeds-travel-hero.jpg'),
+ 'travel background packaged':fs.existsSync('src/natstay-travel-hero.jpg'),
  'translations extended':read('src/i18n.jsx').includes('Des séjours à créer.'),
  'Vite entry is correct':read('index.html').includes('src/main.jsx'),
  'GitHub publishes compiled dist':read('.github/workflows/deploy.yml').includes('path: ./dist'),

@@ -94,7 +94,7 @@ export default function AvailabilityPanel({profile,route,navigate,notify,fail}){
    if(!room)throw Error('Sélectionnez une chambre');
    const response=await fetch(import.meta.env.BASE_URL+'NATSTAY_disponibilites_V12.xlsx');
    if(!response.ok)throw Error('Modèle de disponibilités introuvable');
-   const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());
+   const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());wb.creator="NATSTAY";wb.lastModifiedBy="NATSTAY";
    const cal=wb.getWorksheet('CALENDRIER'),stopGrid=wb.getWorksheet('STOP SALE');
    if(!cal||!stopGrid)throw Error('Le modèle ne comporte pas les deux calendriers requis');
    const name=rooms.find(x=>x.id===room)?.name||'';

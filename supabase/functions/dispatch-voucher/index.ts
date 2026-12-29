@@ -42,7 +42,7 @@ Deno.serve(async(request)=>{
   if(issueError)throw Error('Facturation NATSTAY : '+issueError.message);
   const {data:invoice,error:invError}=await sb.from('natstay_booking_invoices').select('*').eq('booking_id',b.id).single();
   if(invError||!invoice)throw Error('Facture de réservation indisponible');
-  const pdf=await PDFDocument.create();const page=pdf.addPage([595,842]);const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const pdf=await PDFDocument.create();pdf.setTitle("NATSTAY - Voucher");pdf.setAuthor("NATSTAY");pdf.setCreator("NATSTAY");const page=pdf.addPage([595,842]);const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
   page.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(0.03,0.17,0.33)});
   const embedLogo=async(address:string)=>{try{const r=await fetch(address);if(!r.ok)return null;const data=await r.arrayBuffer();const type=r.headers.get('content-type')||'';return type.includes('png')||address.endsWith('.png')?await pdf.embedPng(data):type.includes('jpeg')||address.endsWith('.jpg')?await pdf.embedJpg(data):null}catch{return null}};
   const company=agency?.logo_url_v11?await embedLogo(agency.logo_url_v11):null;
@@ -82,7 +82,7 @@ Deno.serve(async(request)=>{
   page.drawText('Booking processed via NATSTAY / Reservation effectuee via NATSTAY',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
   const bytes=await pdf.save();
   // A distinct invoice PDF, retaining the immutable invoice number and accounting snapshot.
-  const invoicePdf=await PDFDocument.create();
+  const invoicePdf=await PDFDocument.create();invoicePdf.setTitle("NATSTAY - Facture");invoicePdf.setAuthor("NATSTAY");invoicePdf.setCreator("NATSTAY");
   const invoicePage=invoicePdf.addPage([595,842]);
   const ifont=await invoicePdf.embedFont(StandardFonts.Helvetica);
   const ibold=await invoicePdf.embedFont(StandardFonts.HelveticaBold);

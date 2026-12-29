@@ -4,7 +4,7 @@ import RateVariantsPanel from './RateVariantsPanel';
 import React,{useEffect,useState} from 'react';
 import ImageCarousel from './ImageCarousel';
 import {supabase,euro} from './supabase';
-import {parseNatbeds,exportRates,DEFAULT_ROOMS,DEFAULT_PROMOS} from './excel';
+import {parseNatstay,exportRates,DEFAULT_ROOMS,DEFAULT_PROMOS} from './excel';
 import {ArrowLeft,Plus,Hotel,Upload,FileSpreadsheet,Save,Eye,EyeOff,ImagePlus,Search,CheckCircle2,AlertTriangle} from 'lucide-react';
 const q=async req=>{const {data,error}=await req;if(error)throw Error(error.message);return data};
 const names=Object.fromEntries(DEFAULT_ROOMS.map(x=>[x.name,x.label]));
@@ -57,7 +57,7 @@ export default function HotelWorkspace({profile,route,navigate,notify,fail}){
  async function addRoom(e){e.preventDefault();await run(async()=>{const nm=newRoom.trim().toUpperCase();if(!nm)throw Error('Nom de chambre vide');const r=await q(supabase.from('room_types').insert({hotel_id:selected.id,name:nm,display_name:nm,is_public:false}).select().single());setRooms(v=>[...v,r]);setNewRoom('')},'Chambre ajoutée')}
  async function editPromo(p,field,value){await run(async()=>{const updated=await q(supabase.from('hotel_promotions').update({[field]:value}).eq('id',p.id).select().single());setPromos(v=>v.map(x=>x.id===updated.id?updated:x))},'Règle commerciale enregistrée')}
  async function photo(file,room){if(!file)return;await run(async()=>{if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Photo JPEG, PNG ou WEBP, 5 Mo maximum');const key=`${profile.id}/${crypto.randomUUID()}.${file.name.split('.').pop().toLowerCase()}`;await q(supabase.storage.from('hotel-photos').upload(key,file,{contentType:file.type}));const {data}=supabase.storage.from('hotel-photos').getPublicUrl(key);if(room){const updated=await q(supabase.from('room_types').update({photo_url:data.publicUrl}).eq('id',room.id).select().single());setRooms(v=>v.map(x=>x.id===room.id?updated:x))}else{const h=await q(supabase.from('hotels').update({cover_url:data.publicUrl}).eq('id',selected.id).select().single());setSelected(h)}},'Photo enregistrée')}
- async function importFile(file){if(!file)return;try{if(file.size>3*1024*1024)throw Error('Excel limité à 3 Mo');const result=await parseNatbeds(file,Number(year));setDraft(result);setTest('');notify(`${result.rates.length} tarifs et ${result.promotions.length} règles lus. Clique sur « Enregistrer les tarifs » pour sauvegarder.`)}catch(e){fail(e)}}
+ async function importFile(file){if(!file)return;try{if(file.size>3*1024*1024)throw Error('Excel limité à 3 Mo');const result=await parseNatstay(file,Number(year));setDraft(result);setTest('');notify(`${result.rates.length} tarifs et ${result.promotions.length} règles lus. Clique sur « Enregistrer les tarifs » pour sauvegarder.`)}catch(e){fail(e)}}
 
  async function uploadGallery(files,roomId=null){
   const list=Array.from(files||[]);

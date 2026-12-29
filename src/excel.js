@@ -25,7 +25,7 @@ const cellText=c=>{const v=c.value;return v==null?'':typeof v==='object'?(v.resu
 const dateISO=(y,m,d)=>{const val=new Date(Date.UTC(y,m-1,d));if(val.getUTCMonth()!==m-1||val.getUTCDate()!==d)throw Error('Date invalide dans la grille');return val.toISOString().slice(0,10)};
 function dateRange(label,year){const m=label.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\s*\/\s*(\d{1,2})/);if(!m)throw Error('Période non reconnue : '+label);const [d1,mo1,d2,mo2]=m.slice(1).map(Number);let y1=year+(mo1<11?1:0),y2=year+(mo2<11?1:0);if(y2<y1||(y2===y1&&(mo2<mo1||(mo2===mo1&&d2<d1))))y2=y1+1;return [dateISO(y1,mo1,d1),dateISO(y2,mo2,d2)]}
 function percent(s){if(s===null||s===undefined||s==='')return null;const normalized=String(s).trim().replace(/\s/g,'').replace(',','.');if(!normalized.endsWith('%'))throw Error(`Réduction invalide « ${s} » : utiliser -10%`);const n=Number(normalized.slice(0,-1));if(!Number.isFinite(n)||n>0||n< -100)throw Error('La réduction doit être entre -100% et 0%');return Math.abs(n)}
-export async function parseNatbeds(file,year){
+export async function parseNatstay(file,year){
  if(!Number.isInteger(Number(year))||year<2020||year>2100)throw Error('Année de saison invalide');
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const ws=wb.worksheets[0];
  if(!ws||cellText(ws.getCell(3,1)).toUpperCase()!=='ROOM TYPE')throw Error('Modèle NATSTAY non reconnu : A3 doit contenir ROOM TYPE');
@@ -51,7 +51,7 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  if(!Array.isArray(rows)||!rows.length)throw Error('Aucun tarif à exporter.');
  const response=await fetch(`${import.meta.env.BASE_URL}modele_tarifs_natstay.xlsx`);
  if(!response.ok)throw Error('Modèle de grille introuvable sur le site');
- const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());const ws=wb.worksheets[0];
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());wb.creator="NATSTAY";wb.lastModifiedBy="NATSTAY";const ws=wb.worksheets[0];
  const secondary=wb.getWorksheet('NON REMBOURSABLE');
  const periodCols=[2,7,12,17,22,27];const periods=periodCols.map(c=>dateRange(cellText(ws.getCell(3,c)),Number(year)));
  const indexed=new Map(rows.map(r=>[`${r.room_name.trim().toUpperCase()}|${r.board}|${r.date_start}|${r.date_end}`,r]));

@@ -19,9 +19,9 @@ required('src/SearchJourney.jsx',['hotel_search_v11','hotel_options_v11','submit
 required('src/AvailabilityPanel.jsx',['set_room_inventory_v11','import_inventory_v11','Stop Sale']);
 required('src/RateVariantsPanel.jsx',['import_rate_variants_v11','refundable_price','nonrefundable_price']);
 required('src/PartnerSettlements.jsx',['partner_ack_payable_v11']);
-required('src/nat-v11.css',['natbeds-travel-hero.jpg','nat-brand-v11','v7-intro h2']);
+required('src/nat-v11.css',['natstay-travel-hero.jpg','nat-brand-v11','v7-intro h2']);
 required('supabase/migration_v11_disponibilites.sql',['pg_advisory_xact_lock','room_inventory_v11','booking_inventory_v11','submit_booking_v11','decide_booking_v11','voucher_outbox_v11','hotel_options_v11','hotel_search_v11','partner_ack_payable_v11','register_agency_invite_v11','revoke'.toUpperCase()]);
 required('supabase/functions/invite-agency-user/index.ts',['auth.admin.inviteUserByEmail','register_agency_invite_v11']);
 required('supabase/functions/dispatch-voucher/index.ts',['PDFDocument','resend.com/emails','NATBEDS_WEBHOOK_SECRET']);
-for(const p of ['public/natstay-brand.webp','public/natbeds-travel-hero.jpg','public/NATSTAY_disponibilites_V12.xlsx','public/modele_tarifs_natstay.xlsx','public/favicon.ico'])if(!existsSync(p))throw Error(`Asset manquant ${p}`);
+for(const p of ['public/natstay-brand.webp','public/natstay-travel-hero.jpg','public/NATSTAY_disponibilites_V12.xlsx','public/modele_tarifs_natstay.xlsx','public/favicon.ico'])if(!existsSync(p))throw Error(`Asset manquant ${p}`);
 console.log(`NATBEDS V11: syntaxe de ${total} modules, imports, SQL, Excel et assets vérifiés.`);

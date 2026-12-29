@@ -18,7 +18,7 @@ export default function VoucherPanel({booking,profile,fail}){
  const create=async(type)=>{setLoading(type);try{
   const data=await getInfo(type==='invoice');const hotel=data.hotel||{},agency=data.agency||{},details=data.guests||{},inv=data.invoice;
   if(type==='invoice'&&!inv)throw Error('La facture ne peut pas être émise. Contactez l’administrateur.');
-  const doc=new jsPDF('p','mm','a4');
+  const doc=new jsPDF('p','mm','a4');doc.setProperties({title:type==='invoice'?'NATSTAY - Facture':'NATSTAY - Voucher',author:'NATSTAY',creator:'NATSTAY'});
   const fmt=v=>String(v??'—');
   const block=(heading,y)=>{doc.setFillColor(239,245,251);doc.roundedRect(14,y-5,182,10,2,2,'F');doc.setFont('helvetica','bold');doc.setTextColor(20,61,103);doc.setFontSize(10);doc.text(heading,18,y+1)};
   const item=(label,val,y)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(85,104,121);doc.text(label,18,y);doc.setFont('helvetica','bold');doc.setTextColor(24,43,65);const lines=doc.splitTextToSize(fmt(val),119);doc.text(lines,76,y);return y+Math.max(7,lines.length*4.5+2)};

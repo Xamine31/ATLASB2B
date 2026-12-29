@@ -105,3 +105,14 @@
  }
  .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact::after{content:none!important;display:none!important}
 }
+
+/* NATSTAY — password masking, login and account settings (LTR/RTL). */
+.nat-password-field{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%}
+.nat-password-field>label{margin:0}
+.nat-password-input{position:relative;width:100%;min-width:0}
+.nat-password-input>input{width:100%;padding-inline-end:52px!important;direction:ltr}
+html[dir="rtl"] .nat-password-input>input{padding-left:52px!important;padding-right:12px!important}
+.nat-password-input>button.nat-password-toggle{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;min-width:44px;width:44px;height:40px;padding:0!important;margin:0!important;border:0!important;border-radius:8px;background:transparent!important;color:#385372;box-shadow:none!important;cursor:pointer}
+.nat-password-input>button.nat-password-toggle:hover{background:#e8f0f8!important;color:#082b55}
+.nat-password-input>button.nat-password-toggle:focus-visible{outline:2px solid #1d5b9d;outline-offset:1px}
+.nat-password-input>input::-ms-reveal,.nat-password-input>input::-ms-clear{display:none}

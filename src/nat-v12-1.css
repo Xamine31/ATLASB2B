@@ -18,7 +18,7 @@
 .nbx-journey h1,.nbx-journey h2,.nbx-journey h3,.nbx-journey h4{font-family:inherit;letter-spacing:-.03em;color:var(--nbx-ink)}
 .nbx-journey p{color:var(--nbx-muted);line-height:1.55}
 .nbx-eyebrow{display:block;color:#a87825;font-size:11px;letter-spacing:.15em;font-weight:850;margin-bottom:9px}
-.nbx-hero{position:relative;min-height:295px;display:flex;align-items:center;border-radius:23px;background:linear-gradient(96deg,rgba(6,30,65,.93) 0%,rgba(9,43,82,.69) 47%,rgba(19,80,113,.12) 100%),url('./natbeds-travel-hero.jpg') center 53%/cover;overflow:hidden;box-shadow:0 16px 38px #123c662b}
+.nbx-hero{position:relative;min-height:295px;display:flex;align-items:center;border-radius:23px;background:linear-gradient(96deg,rgba(6,30,65,.93) 0%,rgba(9,43,82,.69) 47%,rgba(19,80,113,.12) 100%),url('./natstay-travel-hero.jpg') center 53%/cover;overflow:hidden;box-shadow:0 16px 38px #123c662b}
 .nbx-hero-content{max-width:760px;padding:35px clamp(23px,4vw,55px)}.nbx-hero .nbx-eyebrow{color:#f5c46e}.nbx-hero h1{color:#fff;font-size:clamp(28px,3.8vw,48px);font-weight:850;line-height:1.17;margin:4px 0 15px}.nbx-hero h1 em{color:#f9d79c;font-style:normal}.nbx-hero p{color:#f3f6fa;font-size:15px;max-width:550px;margin:0}
 .nbx-searchbox{background:#fff;box-shadow:0 16px 34px #123b6020;border:1px solid #e5ebf5;border-radius:19px;padding:17px;display:grid;grid-template-columns:minmax(170px,2fr) repeat(3,minmax(115px,1fr)) auto;gap:10px;align-items:end;position:relative;z-index:2;margin-top:-58px;margin-inline:16px}
 .nbx-journey:has(.nbx-hotel-head) .nbx-searchbox{margin:0}

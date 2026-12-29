@@ -89,7 +89,7 @@ async function getData(profile){
  return {role,account,start,end,bookings:bookings.filter(b=>inPeriod(b,start,end)),entries:entries.filter(e=>inPeriod(e,start,end)),topups:topups.filter(t=>inPeriod(t,start,end)),payables:payables.filter(p=>inPeriod(p,start,end)),hotels};
 }
 function printReport(jsPDF,d){
- const doc=new jsPDF('p','mm','a4');const width=210,margin=15,content=180;
+ const doc=new jsPDF('p','mm','a4');doc.setProperties({title:'NATSTAY - Rapport financier',author:'NATSTAY',creator:'NATSTAY'});const width=210,margin=15,content=180;
  let y=0;
  function header(continuation=false){
   doc.setFillColor(7,27,57);doc.rect(0,0,width,42,'F');doc.setFillColor(231,183,93);doc.rect(0,41,width,1.3,'F');
