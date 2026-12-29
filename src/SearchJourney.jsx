@@ -1,3 +1,4 @@
+import {STANDARD_AMENITIES} from './hotelAmenities';
 import React,{useEffect,useMemo,useState} from 'react';
 import ImageCarousel from './ImageCarousel';
 import {ArrowLeft,ArrowRight,CalendarDays,CheckCircle2,ChevronRight,Hotel,MapPin,Search,ShieldCheck,SlidersHorizontal,Sparkles,Users,Wallet} from 'lucide-react';
@@ -130,7 +131,7 @@ export default function SearchJourney({route,navigate,notify,fail}){
   return()=>{alive=false};
  },[results,selected]);
  const matchingOffers=h=>(filterOptions[h.hotel_id]||[]).filter(o=>(o.capacity||2)*rooms>=adults+children&&(!roomFilter||o.room_name===roomFilter)&&(!boardFilter||o.board===boardFilter));
- const amenitiesAvailable=[...new Map(Object.values(hotelAmenities).flat().filter(Boolean).map(a=>[String(a).trim().toLocaleLowerCase('fr'),String(a).trim()])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
+ const amenitiesAvailable=[...new Map(Object.values(hotelAmenities).flat().filter(Boolean).map(a=>[String(a).trim().toLocaleLowerCase('fr'),String(a).trim()])).values()].sort((a,b)=>{const ia=STANDARD_AMENITIES.indexOf(a),ib=STANDARD_AMENITIES.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b,'fr')});
  const filteredResults=results.filter(h=>amenityFilter.every(a=>(hotelAmenities[h.hotel_id]||[]).some(hh=>String(hh).trim().toLocaleLowerCase('fr')===a.toLocaleLowerCase('fr')))&&(!roomFilter&&!boardFilter||matchingOffers(h).length>0)&&(!starFilter||Number(h.stars)===Number(starFilter))&&(!propertyFilter||propertyMap[h.hotel_id]===propertyFilter));
  return <div className="nbx-journey">
   {lightbox&&<div className="nat-lightbox" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={()=>setLightbox('')}><button className="nat-lightbox-close" type="button" onClick={()=>setLightbox('')}>Fermer ×</button><img src={lightbox} alt="Vue de l'établissement" onClick={e=>e.stopPropagation()}/></div>}

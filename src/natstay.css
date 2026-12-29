@@ -27,3 +27,33 @@
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{object-fit:contain!important;object-position:center!important;max-height:72px!important}
 .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{object-fit:contain!important;max-height:47px!important}
 .auth-hero .nat-auth-brand img{object-fit:contain!important;max-height:130px!important}
+
+/* V12.9 — identité NATSTAY : bleu nuit, or doux, ivoire. */
+:root{--natstay-navy:#071b39;--natstay-gold:#e7b75d;--natstay-gold-dark:#a97522;--natstay-ivory:#fffaf0}
+.app-frame .v9-sidebar{background:linear-gradient(170deg,#06162f 0%,#0b2f58 57%,#082343 100%)!important}
+.app-frame .v9-sidebar .nav.active{background:linear-gradient(115deg,#f3d48f,#e6b458)!important;color:#142744!important;border-color:#f6dfa9!important}
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{height:112px!important;min-height:112px!important;max-height:112px!important;border:1px solid #e7b75d50!important;background:linear-gradient(145deg,#04142c,#0b284a)!important;border-radius:14px!important;padding:5px!important;overflow:hidden!important}
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{width:100%!important;height:100%!important;max-height:102px!important;object-fit:contain!important;object-position:center!important}
+.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{height:76px!important;min-height:76px!important;max-height:76px!important;padding:3px!important}
+.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{max-height:70px!important;object-fit:contain!important}
+.app-frame .primary{background:linear-gradient(115deg,#0e3c69,#09284c)!important;border-color:#c9953e!important;color:#fff!important}
+.app-frame .primary:hover{background:linear-gradient(115deg,#123f6c,#0b2747)!important;border-color:#e7b75d!important}
+.app-frame .natstay-filter-trigger{color:#0a2b50}
+.app-frame .natstay-amenity-choice:has(input:checked){background:#fff5e3;border-color:#d6a652;color:#4a3517}
+.app-frame .natstay-amenity-choice input{accent-color:#c9953e}
+.natstay-amenities-editor{border:1px solid #dce5ee;border-radius:13px;padding:14px;min-width:0;margin:6px 0}
+.natstay-amenities-editor legend{font-weight:750;color:#092b50;padding:0 6px}
+.natstay-amenities-editor .natstay-amenity-grid{max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:9px}
+.natstay-amenities-editor .natstay-amenity-choice{min-height:43px}
+.natstay-amenities-editor:disabled{opacity:.7}
+.natstay-report-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border:1px solid #e4d3b5;background:linear-gradient(115deg,#fffdfa,#fff6e8)}
+.natstay-report-card h3{margin:0 0 7px;color:#0a2b50}
+.natstay-report-card p{max-width:680px;margin:0;color:#526174}
+.natstay-report-card .report-actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.natstay-report-card select{min-width:170px;height:40px}
+@media(max-width:850px){.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{height:98px!important;min-height:98px!important;max-height:98px!important}.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{max-height:91px!important}}
+@media(max-width:600px){.natstay-report-card .report-actions,.natstay-report-card .report-actions button,.natstay-report-card .report-actions label{width:100%}.natstay-amenities-editor .natstay-amenity-grid{grid-template-columns:1fr}}
+
+.app-frame .outline-btn:hover{border-color:#d6a652!important;background:#fff9ed!important}
+.app-frame .eyebrow{color:#ac7d32}
+.app-frame .nat-welcome .eyebrow,.app-frame .finance-banner .eyebrow{color:#f3cd81}

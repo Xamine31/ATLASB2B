@@ -1,3 +1,13 @@
+# NATSTAY Premium V12.9.1
+
+Rapports financiers PDF : 30 derniers jours glissants pour Admin, Agence et DMC/Partenaire.
+
+Voir `CHANGEMENTS_V12_9_1.md` pour les instructions.
+
+# NATSTAY Premium V12.9
+
+Voir `CHANGEMENTS_V12_9.md`, `INSTALLATION_V12_9.md` et `QA_V12_9.md`.
+
 # NATSTAY — B2B Hotel & Travel Platform
 
 NATSTAY Premium V12.8 (issue de la V12.7). Interface React/Vite sur GitHub Pages ; backend Auth, base PostgreSQL, Storage et Edge Functions sur Supabase.

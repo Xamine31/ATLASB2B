@@ -1,0 +1,14 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const read=f=>readFileSync(f,'utf8');
+const hotel=read('src/HotelWorkspace.jsx'),search=read('src/SearchJourney.jsx'),report=read('src/FinanceReport.jsx'),finance=read('src/FinancePanel.jsx'),partner=read('src/PartnerSettlements.jsx');
+assert(hotel.includes('STANDARD_AMENITIES')&&hotel.includes('type="checkbox"'), 'Équipements standard non sélectionnables');
+assert(search.includes('STANDARD_AMENITIES')&&search.includes('amenityFilter.every'), 'Filtres équipements non intégrés');
+assert(report.includes("profile.role")&&report.includes("role==='admin'")&&report.includes("role==='dmc'")&&report.includes("role==='agency'"),'Rapports par rôle absents');
+assert(report.includes("eq('agency_id',profile.agency_id)")&&report.includes("eq('dmc_id',profile.dmc_id)"),'Périmètres manquants');
+assert(report.includes('allRows(')&&report.includes('chunkRows('),'Lecture paginée et requêtes ciblées absentes');
+assert(report.includes('range(offset,offset+499)')&&report.includes('100000'),'Pagination manquante');
+assert(finance.includes('<FinanceReport profile={profile}')&&partner.includes('<FinanceReport profile={profile}'),'Accès rapport non intégré dans toutes les finances');
+assert(report.includes("await import('jspdf')")&&report.includes('RÉSERVATIONS PAR HÔTEL'),'PDF statistiques manquant');
+assert(read('src/natstay.css').includes('natstay-amenities-editor'),'Équipements non stylisés');
+console.log('NATSTAY V12.9: 9 contrôles structurels réussis.');
