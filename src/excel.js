@@ -10,6 +10,7 @@ export const DEFAULT_ROOMS=[
  {name:'DBL SV',label:'Double vue mer',capacity:2},
  {name:'TRPL SV',label:'Triple vue mer',capacity:3},
  {name:'QDL SV',label:'Quadruple vue mer',capacity:4},
+ ...['Kaaba','Haram'].flatMap((view,i)=>[['SGL','Individuelle',1],['DBL','Double',2],['TRPL','Triple',3],['QDL','Quadruple',4]].map(([code,label,capacity])=>({name:code+(i?' VH':' VK'),label:label+' vue '+view,capacity}))),
 ];
 export const DEFAULT_PROMOS=[
  {code:'CHILD_0_2',label:'Enfant 0–2 ans',kind:'child',row:16},
@@ -20,6 +21,20 @@ export const DEFAULT_PROMOS=[
  {code:'HONEYMOON',label:'Voyage de noces',kind:'special',row:22},
  {code:'SENIOR',label:'Senior',kind:'special',row:23},
 ];
+export const RATE_ROOM_ROWS=[...Array.from({length:10},(_,i)=>i+5),...Array.from({length:8},(_,i)=>i+26)];
+export function extendV13Grid(wb,inventory=false){
+ const sheets=inventory?['CALENDRIER','STOP SALE']:['Tarifs NATSTAY','NON REMBOURSABLE'];
+ for(const sheet of sheets){const ws=wb.getWorksheet(sheet);if(!ws)continue;for(let i=0;i<8;i++){const row=(inventory?15:26)+i;const name=DEFAULT_ROOMS[10+i].name;for(let c=1;c<=(inventory?32:31);c++){const target=ws.getCell(row,c);target.style=JSON.parse(JSON.stringify(ws.getCell(11+(i%4),c).style));target.value=c===1?name:null;}ws.getRow(row).height=ws.getRow(11+(i%4)).height;}}
+ const guide=wb.getWorksheet('GUIDE V12');if(guide){guide.getCell('A11').value='Catégories V13';guide.getCell('B11').value=inventory?'8 chambres Vue Kaaba et Vue Haram supplémentaires, lignes 15 à 22.':'8 chambres Vue Kaaba et Vue Haram supplémentaires, lignes 26 à 33 dans les deux onglets de prix. Prix en EUR.';}
+ return wb;
+}
+export async function downloadV13Template(inventory=false){
+ const file=inventory?'NATSTAY_disponibilites_V12.xlsx':'modele_tarifs_natstay.xlsx';
+ const response=await fetch(import.meta.env.BASE_URL+file);if(!response.ok)throw Error('Modèle introuvable');
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());extendV13Grid(wb,inventory);
+ const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ const a=document.createElement('a');a.href=url;a.download=inventory?'NATSTAY_disponibilites_V13.xlsx':'NATSTAY_tarifs_V13.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
 const BOARDS=['RO','BB','HB','FB','ALL IN'];
 const cellText=c=>{const v=c.value;return v==null?'':typeof v==='object'?(v.result??v.text??v.richText?.map(x=>x.text).join('')??'').toString().trim():String(v).trim()};
 const dateISO=(y,m,d)=>{const val=new Date(Date.UTC(y,m-1,d));if(val.getUTCMonth()!==m-1||val.getUTCDate()!==d)throw Error('Date invalide dans la grille');return val.toISOString().slice(0,10)};
@@ -32,8 +47,8 @@ export async function parseNatstay(file,year){
  const periods=[];for(let p=0;p<6;p++){const c=2+p*5;const dates=dateRange(cellText(ws.getCell(3,c)),Number(year));for(let j=0;j<5;j++)if(cellText(ws.getCell(4,c+j)).toUpperCase()!==BOARDS[j])throw Error('En-têtes de pension incorrects colonne '+(c+j));periods.push({c,dates})}
  const secondary=wb.getWorksheet('NON REMBOURSABLE');
  if(secondary){for(const p of periods)for(let j=0;j<5;j++)if(cellText(secondary.getCell(4,p.c+j)).toUpperCase()!==BOARDS[j])throw Error('Pension incorrecte dans NON REMBOURSABLE');}
- const rates=[];for(let r=5;r<=14;r++){
-  const room=cellText(ws.getCell(r,1)).toUpperCase().replace(/\s+/g,' ').trim();if(!room)continue;
+ const rates=[];for(const r of RATE_ROOM_ROWS){
+  const room=cellText(ws.getCell(r,1)).toUpperCase().replace(/\s+/g,' ').trim();if(!room)continue;if(r>=26&&!DEFAULT_ROOMS.slice(10).some(x=>x.name===room))continue;
   for(const period of periods)for(let j=0;j<5;j++){
    const parsePrice=(sheet)=>{if(!sheet)return null;const raw=cellText(sheet.getCell(r,period.c+j));if(!raw)return null;const n=Number(raw.replace(/\s/g,'').replace(',','.'));if(!Number.isFinite(n)||n<0||n>100000)throw Error(`Tarif incorrect : ${sheet.name}, ligne ${r}`);return n};
    const refundable_price=parsePrice(ws),nonrefundable_price=parsePrice(secondary);
@@ -51,11 +66,11 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  if(!Array.isArray(rows)||!rows.length)throw Error('Aucun tarif à exporter.');
  const response=await fetch(`${import.meta.env.BASE_URL}modele_tarifs_natstay.xlsx`);
  if(!response.ok)throw Error('Modèle de grille introuvable sur le site');
- const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());wb.creator="NATSTAY";wb.lastModifiedBy="NATSTAY";const ws=wb.worksheets[0];
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());extendV13Grid(wb);wb.creator="NATSTAY";wb.lastModifiedBy="NATSTAY";const ws=wb.worksheets[0];
  const secondary=wb.getWorksheet('NON REMBOURSABLE');
  const periodCols=[2,7,12,17,22,27];const periods=periodCols.map(c=>dateRange(cellText(ws.getCell(3,c)),Number(year)));
  const indexed=new Map(rows.map(r=>[`${r.room_name.trim().toUpperCase()}|${r.board}|${r.date_start}|${r.date_end}`,r]));
- for(let r=5;r<=14;r++){
+ for(const r of RATE_ROOM_ROWS){
   const room=cellText(ws.getCell(r,1)).toUpperCase().replace(/\s+/g,' ').trim();
   for(let k=0;k<periods.length;k++)for(let j=0;j<BOARDS.length;j++){
    const [start,end]=periods[k];const match=indexed.get(`${room}|${BOARDS[j]}|${start}|${end}`);

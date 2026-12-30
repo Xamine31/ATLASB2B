@@ -1,3 +1,4 @@
+import {v13EN,v13AR} from './v13Translations';
 import React,{createContext,useContext,useEffect,useState} from 'react';
 // Translation layer for interface text only; supplier descriptions remain in their stored language.
 const LANGS={fr:'Français',en:'English',ar:'العربية'};
@@ -79,9 +80,10 @@ Object.assign(AR,{'Afficher le mot de passe':'إظهار كلمة المرور',
 const tables={en:EN,ar:AR};
 Object.assign(EN,{"Ajouter des photos": "Add photos", "Glissez-déposez ou sélectionnez jusqu’à 12 images.": "Drag and drop or select up to 12 images.", "Importer depuis des liens HTTPS": "Import from HTTPS links", "Récupérer les images": "Retrieve images", "Liens directs uniquement. Utilisez des photos dont vous possédez les droits.": "Direct links only. Use photos you have rights to.", "Retirer cette image": "Remove this image", "Valider l’import": "Confirm import", "Tout sélectionner": "Select all", "Publier la sélection": "Publish selected", "Masquer la sélection": "Hide selected", "Filtrer les choix": "Filter options"});
 Object.assign(AR,{"Ajouter des photos": "إضافة صور", "Glissez-déposez ou sélectionnez jusqu’à 12 images.": "اسحب أو اختر حتى 12 صورة.", "Importer depuis des liens HTTPS": "الاستيراد من روابط HTTPS", "Récupérer les images": "جلب الصور", "Liens directs uniquement. Utilisez des photos dont vous possédez les droits.": "روابط مباشرة فقط. استخدم صورًا تملك حقوق استخدامها.", "Retirer cette image": "إزالة هذه الصورة", "Valider l’import": "تأكيد الاستيراد", "Tout sélectionner": "تحديد الكل", "Publier la sélection": "نشر المحدد", "Masquer la sélection": "إخفاء المحدد", "Filtrer les choix": "تصفية الخيارات"});
+Object.assign(EN,v13EN);Object.assign(AR,v13AR);
 const LocaleContext=createContext({lang:'fr',setLang:()=>{},t:s=>s});
 export const useLanguage=()=>useContext(LocaleContext);
-const originalText=new WeakMap(),originalAttrs=new WeakMap();
+const originalText=new WeakMap(),lastText=new WeakMap(),originalAttrs=new WeakMap();
 function LocalizeDom({lang}){
  useEffect(()=>{
   let enabled=true;
@@ -89,9 +91,9 @@ function LocalizeDom({lang}){
    const tree=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
    while(tree.nextNode()){const node=tree.currentNode,p=node.parentElement;if(!p||p.closest('[data-no-translate],script,style,textarea,code,pre,option[data-dynamic]'))continue;
     if(p.closest('svg'))continue;
-    let orig=originalText.get(node);if(orig==null){orig=node.nodeValue;originalText.set(node,orig)}
+    let orig=originalText.get(node);if(orig==null||node.nodeValue!==lastText.get(node)){orig=node.nodeValue;originalText.set(node,orig)}
     const clean=orig.trim();if(!clean)continue;const translated=dict[clean];const desired=translated?orig.replace(clean,translated):orig;
-    if(node.nodeValue!==desired)node.nodeValue=desired;
+    lastText.set(node,desired);if(node.nodeValue!==desired)node.nodeValue=desired;
    }
    document.querySelectorAll('input[placeholder],textarea[placeholder],button[title]').forEach(el=>{for(const attr of ['placeholder','title']){if(!el.hasAttribute(attr))continue;let orig=originalAttrs.get(el);if(!orig){orig={};originalAttrs.set(el,orig)}if(!(attr in orig))orig[attr]=el.getAttribute(attr);const desired=(tables[lang]||{})[orig[attr]]||orig[attr];if(el.getAttribute(attr)!==desired)el.setAttribute(attr,desired)}})
   };

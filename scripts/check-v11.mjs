@@ -15,7 +15,7 @@ for(const filename of readdirSync('src').filter(x=>/\.(jsx|js)$/.test(x))){
  total++;
 }
 required('src/main.jsx',['<AvailabilityPanel','<RateVariantsPanel','<SupportFAQ','<AgencyTeam','account_type:accountType','<VoucherPanel','decide_booking_v11','natstay-brand.webp']);
-required('src/SearchJourney.jsx',['hotel_search_v11','hotel_options_v11','submit_booking_v11','fareType','starFilter','propertyFilter']);
+required('src/SearchJourney.jsx',['hotel_search_v11','hotel_options_v11','submit_booking_v13','fareType','starFilter','propertyFilter']);
 required('src/AvailabilityPanel.jsx',['set_room_inventory_v11','import_inventory_v11','Stop Sale']);
 required('src/RateVariantsPanel.jsx',['import_rate_variants_v11','refundable_price','nonrefundable_price']);
 required('src/PartnerSettlements.jsx',['partner_ack_payable_v11']);

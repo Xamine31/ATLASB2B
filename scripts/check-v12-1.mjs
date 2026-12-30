@@ -9,7 +9,7 @@ const main=read('src/main.jsx'),hotel=read('src/HotelWorkspace.jsx'),search=read
 for(const [check,works] of Object.entries({
  'search rewritten':search.includes('nbx-booking-pane')&&search.includes('nbx-gallery-grid')&&search.includes('nbx-hotel-card'),
  '3 distinct booking steps':search.includes("[3,'Vérification']")&&search.includes('bookingStep===2')&&search.includes('bookingStep===3'),
- 'booking still uses secure RPC':search.includes("rpc('submit_booking_v11'"),
+ 'booking still uses secure RPC':search.includes("rpc('submit_booking_v13'"),
  'prices sourced from server':search.includes('h.from_price')&&search.includes('o.total_price'),
  'management unified':hotel.includes('<AvailabilityPanel')&&hotel.includes('<RateVariantsPanel')&&hotel.includes('Tarifs & disponibilités'),
  'no redundant inventory sidebar links':!main.includes("['availability','Disponibilités'")&&!main.includes("['rates-v11','Tarifs remboursables'"),
