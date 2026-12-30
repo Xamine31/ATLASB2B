@@ -1,5 +1,6 @@
-# NATSTAY Premium V12.9.7 — Rivage
-Mise à jour de la V12.9.6 révisée. Déploiement GitHub Pages et Supabase existants.
-- INSTALLATION_V12_9_7.md : déploiement et points à contrôler.
-- CHANGEMENTS_V12_9_7.md : nouveautés.
-- QA_V12_9_7.md : vérifications et recette.
+# NATSTAY Premium V12.9.9 — Rivage
+Correction ciblée de V12.9.8 : recherche réorganisée, listes déroulantes uniques, choix des suggestions et nouveau logo.
+- INSTALLATION_V12_9_9.md
+- CHANGEMENTS_V12_9_9.md
+- QA_V12_9_9.md
+Les fonctions, migrations et modèles Excel des versions précédentes sont conservés.

@@ -196,3 +196,167 @@ html,body{background:var(--rivage-ivory);color:var(--rivage-ink)}
 .auth-form .login h2{color:#082e38}
 .auth-form .login .primary{background:#a45c36!important;border-color:#a45c36!important;color:white!important}
 .auth-hero .eyebrow{color:#e5ac8b!important}
+
+/* V12.9.8 — same horizontal bounds as the dashboard; no intrinsic-width centering. */
+.app-frame .nat-search-main>.nbx-list-view{
+ width:100%;max-width:none;min-width:0;margin-inline:0;align-self:stretch;
+ grid-template-columns:minmax(0,1fr);
+}
+.app-frame .nbx-list-view>.nbx-hero,
+.app-frame .nbx-list-view>.nbx-unified-search,
+.app-frame .nbx-list-view>.nbx-results-layout,
+.app-frame .nbx-list-view .nbx-results,
+.app-frame .nbx-list-view .nbx-hotel-card{
+ width:100%;max-width:none;min-width:0;box-sizing:border-box;
+}
+.app-frame .nbx-list-view>.nbx-unified-search{margin-inline:0}
+.app-frame .nbx-list-view .nbx-hotel-info{overflow-wrap:anywhere}
+.app-frame .nbx-list-view .nbx-searchbox{min-width:0}
+.app-frame .nbx-list-view .nbx-searchbox label>span{white-space:normal}
+@media(min-width:1251px){
+ .app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{
+  grid-template-columns:minmax(0,2.25fr) repeat(2,minmax(0,1.15fr)) minmax(0,.85fr) minmax(0,1.1fr);
+  gap:clamp(10px,1vw,18px);
+ }
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-destination,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-button{grid-column:auto}
+ .app-frame .nbx-list-view .nbx-hero{min-height:clamp(295px,24vw,365px)}
+ .app-frame .nbx-list-view .nbx-hotel-card{
+  grid-template-columns:minmax(0,30%) minmax(0,1fr) minmax(180px,20%);
+  min-height:240px;
+ }
+ .app-frame .nbx-list-view .nbx-hotel-photo,
+ .app-frame .nbx-list-view .nbx-hotel-photo .nat-slider-frame{min-height:240px}
+ .app-frame .nbx-list-view .nbx-hotel-price{grid-column:auto;align-items:flex-start;text-align:start;justify-content:center;flex-direction:column;border-top:0;border-inline-start:1px solid var(--nbx-line)}
+ .app-frame .nbx-list-view .nbx-hotel-price button{width:100%;margin-top:12px}
+}
+
+/* Desktop boxes remain identical to V12.9.7. Mobile separates the fixed
+   header/footer from the ONLY vertically scrolling region. */
+.nat-drawer-header,.nat-drawer-scroll{display:contents}
+.nat-drawer-actions{display:none}
+@media(max-width:850px), (max-width:1100px) and (max-height:500px){
+ .app-frame,.app-frame.sidebar-compact{--side-width:0px}
+ .app-frame .v9-content{margin-inline:0!important;min-width:0;max-width:100%}
+ .app-frame .v9-sidebar,.app-frame.sidebar-compact .v9-sidebar{
+  position:fixed!important;inset-block-start:0;inset-block-end:auto;
+  inset-inline-start:0;inset-inline-end:auto;z-index:90;
+  width:min(320px,calc(100vw - 18px))!important;
+  height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;
+  gap:0;padding:0!important;box-sizing:border-box;
+  overflow:hidden!important;overscroll-behavior:contain;
+  transform:translateX(-105%);visibility:hidden;transition:transform .2s ease;
+ }
+ .app-frame .v9-sidebar.mobile-visible{transform:translateX(0);visibility:visible}
+ [dir=rtl] .app-frame .v9-sidebar{transform:translateX(105%)}
+ [dir=rtl] .app-frame .v9-sidebar.mobile-visible{transform:translateX(0)}
+ .app-frame .mobile-backdrop{display:block;position:fixed;inset:0;z-index:89;width:100%;height:100%;border:0;border-radius:0;background:#082e3899;touch-action:none}
+ .app-frame .nat-drawer-header{
+  display:flex;align-items:center;gap:8px;min-width:0;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+  border-bottom:1px solid #ffffff24;background:#082e38;
+ }
+ .app-frame .v9-sidebar .nat-drawer-header .v9-logo.nat-brand.nat-brand-compact,
+ .app-frame.sidebar-compact .v9-sidebar .nat-drawer-header .v9-logo.nat-brand.nat-brand-compact{
+  flex:1 1 0;min-width:0!important;width:auto!important;
+  height:72px!important;min-height:72px!important;max-height:72px!important;
+  margin:0!important;padding:4px!important;
+ }
+ .app-frame .v9-sidebar .nat-drawer-header .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11,
+ .app-frame.sidebar-compact .v9-sidebar .nat-drawer-header .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{
+  display:block!important;width:100%!important;height:100%!important;max-height:64px!important;object-fit:contain!important;
+ }
+ .app-frame.sidebar-compact .v9-sidebar .nat-drawer-header .v9-logo.nat-brand.nat-brand-compact::after{display:none!important;content:none!important}
+ .app-frame.sidebar-compact .nat-mobile-brand-fallback{display:inline}
+ .app-frame .nat-mobile-close{
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;margin:0;
+  align-self:center;color:#fff;background:#ffffff15;border:1px solid #ffffff40;border-radius:10px;padding:8px;
+ }
+ .app-frame .nat-drawer-scroll{
+  display:flex;flex-direction:column;min-height:0;min-width:0;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:10px 12px;scroll-padding-bottom:12px;
+ }
+ .app-frame .nat-drawer-scroll>*{flex-shrink:0;min-width:0}
+ .app-frame .v9-sidebar .nat-drawer-scroll .v9-nav{
+  display:flex;flex-direction:column;flex:1 0 auto;overflow:visible!important;margin-top:0;
+ }
+ .app-frame .v9-sidebar .nav{min-width:0;width:100%;min-height:44px;white-space:normal;justify-content:flex-start}
+ .app-frame .v9-sidebar .nav span{display:inline!important;overflow-wrap:anywhere}
+ .app-frame .v9-sidebar .sidebar-label,.app-frame .v9-sidebar .person-meta{display:block!important}
+ .app-frame .v9-sidebar .sidebar-person{justify-content:flex-start}
+ .app-frame .v9-sidebar .sidebar-bottom{flex:0 0 auto;margin-top:10px}
+ .app-frame .sidebar-bottom .signout{display:none!important}
+ .app-frame .nat-drawer-actions{
+  display:block;min-width:0;z-index:1;background:#082e38;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid #ffffff36;
+ }
+ .app-frame .nat-drawer-actions .nat-mobile-logout{
+  display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:100%;margin:0;
+  padding:10px 12px;color:#082e38;background:#c88861;border:1px solid #d6a180;border-radius:10px;font-weight:800;
+ }
+ .app-frame .v9-topbar{min-height:64px;height:64px;padding:0 10px!important;gap:6px;max-width:100%}
+ .app-frame .v9-topbar .topbar-left{flex:1 1 auto;min-width:0;overflow:hidden;gap:7px}
+ .app-frame .v9-topbar .topbar-left strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .app-frame .v9-topbar .topbar-right{flex:0 0 auto;gap:6px}
+ .app-frame .v9-topbar .crumb,.app-frame .v9-topbar .crumb-separator,.app-frame .v9-topbar .mode-label,.app-frame .v9-topbar .collapse-btn{display:none}
+ .app-frame .v9-topbar .mobile-menu-btn,.app-frame .v9-topbar .top-account,.app-frame .nat-mobile-top-logout{
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;padding:7px
+ }
+ .app-frame .nat-mobile-top-logout{background:#fffdfa;color:#123e48;border:1px solid #c7d2ce;border-radius:12px}
+ .app-frame .v9-main{min-width:0;max-width:100%}
+}
+@media(max-width:1100px) and (max-height:360px){
+ .app-frame .v9-sidebar .nat-drawer-header .v9-logo.nat-brand.nat-brand-compact,
+ .app-frame.sidebar-compact .v9-sidebar .nat-drawer-header .v9-logo.nat-brand.nat-brand-compact{
+  height:54px!important;min-height:54px!important;max-height:54px!important
+ }
+ .app-frame .nat-drawer-actions{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+}
+
+/* V12.9.9: original search arrangement + the full-width V12.9.8 bounds.
+   The destination input is not the text label; its popup is portalled to the body. */
+.app-frame .nbx-list-view .nbx-searchbox label>span:not(.nat-smart-wrap){white-space:nowrap;display:flex;align-items:center;gap:6px}
+.app-frame .nbx-list-view .nbx-searchbox .nat-smart-wrap{display:block;width:100%;min-width:0}
+.app-frame .nbx-list-view .nbx-searchbox input,.app-frame .nbx-list-view .nbx-searchbox select{width:100%;min-width:0;box-sizing:border-box;min-height:44px}
+.app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{position:static!important;box-shadow:none!important;grid-auto-flow:row;align-items:end}
+.app-frame .nbx-list-view .natstay-advanced-filters{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.app-frame .nbx-list-view .natstay-advanced-filters>label{min-width:0}
+.app-frame .nbx-list-view .natstay-advanced-filters .nbx-reset{grid-column:1/-1;justify-self:end}
+@media(min-width:1251px){
+ .app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{
+  grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;
+  gap:12px;
+ }
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-destination,.app-frame .nbx-list-view .nbx-searchbox .nbx-search-button{grid-column:auto}
+}
+@media(min-width:651px) and (max-width:1250px){
+ .app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-destination{grid-column:1/-1}
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-button{grid-column:1/-1}
+}
+@media(max-width:1100px){
+ .app-frame .nbx-list-view .natstay-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-destination,.app-frame .nbx-list-view .nbx-searchbox .nbx-search-button{grid-column:1/-1}
+ .app-frame .nbx-list-view .nbx-searchbox label:nth-of-type(4){grid-column:1/-1}
+ .app-frame .nbx-list-view .natstay-advanced-filters{grid-template-columns:minmax(0,1fr)}
+ .app-frame .nbx-list-view .natstay-advanced-filters .nbx-reset{width:100%}
+}
+.nat-smart-options.nat-smart-portal{
+ inset:auto;z-index:1500;position:fixed;display:flex;flex-direction:column;
+ overflow-y:auto;overflow-x:hidden;box-sizing:border-box;overscroll-behavior:contain;
+ touch-action:pan-y;-webkit-overflow-scrolling:touch;gap:0;white-space:normal;
+}
+.nat-smart-portal>button[role=option]{
+ display:block;width:100%;min-height:44px;flex-shrink:0;border:0;border-radius:0;text-align:start;
+ background:#fff;color:#12313a;padding:10px 12px;font:inherit;font-weight:600;box-shadow:none;transform:none;
+}
+.nat-smart-portal>button[role=option]:hover,.nat-smart-portal>button[role=option].active{background:#e4eeea;color:#082e38;transform:none}
+.auth-hero .nat-auth-brand img{background:#0b2f37!important;object-fit:contain!important;padding:5px!important;border-radius:12px!important}
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{background:#0b2f37!important}
