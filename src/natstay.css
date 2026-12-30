@@ -360,3 +360,39 @@ html,body{background:var(--rivage-ivory);color:var(--rivage-ink)}
 .nat-smart-portal>button[role=option]:hover,.nat-smart-portal>button[role=option].active{background:#e4eeea;color:#082e38;transform:none}
 .auth-hero .nat-auth-brand img{background:#0b2f37!important;object-fit:contain!important;padding:5px!important;border-radius:12px!important}
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{background:#0b2f37!important}
+
+/* V12.9.10 — 2 aligned rows (search criteria, then category/type/action). */
+.app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{
+ grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:end;
+}
+.app-frame .nbx-list-view .nbx-searchbox .nbx-destination{grid-column:span 4}
+.app-frame .nbx-list-view .nbx-searchbox .nbx-search-arrival,
+.app-frame .nbx-list-view .nbx-searchbox .nbx-search-departure{grid-column:span 3}
+.app-frame .nbx-list-view .nbx-searchbox .nbx-search-rooms{grid-column:span 2}
+.app-frame .nbx-list-view .nbx-searchbox .nbx-search-category{grid-column:span 4}
+.app-frame .nbx-list-view .nbx-searchbox .nbx-search-property{grid-column:span 5}
+.app-frame .nbx-list-view .nbx-searchbox .nbx-search-button{grid-column:span 3;width:100%;min-width:0;margin:0;justify-content:center}
+.app-frame .nbx-list-view .nbx-searchbox label>span:not(.nat-smart-wrap){white-space:normal;min-width:0}
+.app-frame .nbx-list-view .nbx-searchbox label>span svg{flex-shrink:0}
+.app-frame .nbx-list-view .natstay-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.app-frame .nbx-list-view .natstay-advanced-filters small{font-weight:500;line-height:1.35}
+.app-frame .nbx-list-view .nbx-room-retry{padding:3px 6px;min-height:32px}
+@media(min-width:651px) and (max-width:1250px){
+ .app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-destination{grid-column:1/-1}
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-arrival,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-departure,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-rooms,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-category,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-property,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-button{grid-column:span 2}
+}
+@media(max-width:650px){
+ .app-frame .nbx-list-view .nbx-unified-search .nbx-searchbox{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-destination,.app-frame .nbx-list-view .nbx-searchbox .nbx-search-rooms,.app-frame .nbx-list-view .nbx-searchbox .nbx-search-button{grid-column:1/-1}
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-arrival,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-departure,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-category,
+ .app-frame .nbx-list-view .nbx-searchbox .nbx-search-property{grid-column:span 1}
+ .app-frame .nbx-list-view .natstay-advanced-filters{grid-template-columns:minmax(0,1fr)}
+}

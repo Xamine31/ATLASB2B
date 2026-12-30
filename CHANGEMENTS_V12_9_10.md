@@ -1,0 +1,7 @@
+# V12.9.10 — Rivage
+- La liste « Catégorie de chambre » charge le catalogue des chambres publiées dès l'ouverture de la recherche (en lecture seule sous les droits existants). Les codes identiques sont dédoublonnés indépendamment de la casse et des accents ; les libellés de chambres sont utilisés et les codes distincts portant le même libellé sont différenciés. Aucune catégorie fictive.
+- Après recherche, les catégories sont actualisées à partir des offres valides, de la capacité et des dates confirmées. La sélection est conservée et peut être effacée. En cas d'échec partiel, les offres non vérifiées ne sont pas confondues avec une absence définitive de résultat ; un bouton permet de réessayer.
+- Les filtres de chambre et pension utilisent les offres réellement retournées par hotel_options_v11 ; leur chargement est limité à six requêtes simultanées. Le prix « à partir de » correspond aux offres filtrées lorsque ces filtres sont actifs.
+- Catégorie (étoiles) et type d'établissement replacés dans la recherche principale, avec une seule liste pour chacun. Les filtres avancés ne contiennent plus que les catégories de chambre, pensions et équipements, ainsi que l'action d'effacement des filtres.
+- Recherche pleine largeur et cartes agrandies V12.9.8 conservées, grille cohérente PC/tablette/mobile. Logo, suggestions de texte et déconnexion mobile V12.9.9 conservés.
+- Aucune migration ni nouveau droit : aucun changement sur le backend Supabase ou les exports.

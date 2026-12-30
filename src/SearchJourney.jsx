@@ -1,9 +1,10 @@
 import SmartInput from './SmartInput';
-import {countryOptions,cityOptions} from './geoData';
+import {countryOptions,cityOptions,normalizeText} from './geoData';
+import {roomChoices,eligibleOffer,loadPublishedRoomCatalogue,loadOfferFilters} from './searchFilters';
 import {STANDARD_AMENITIES} from './hotelAmenities';
 import React,{useEffect,useMemo,useState} from 'react';
 import ImageCarousel from './ImageCarousel';
-import {ArrowLeft,ArrowRight,CalendarDays,CheckCircle2,ChevronRight,Hotel,MapPin,Search,ShieldCheck,SlidersHorizontal,Sparkles,Users,Wallet} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CalendarDays,CheckCircle2,ChevronRight,Hotel,MapPin,Search,ShieldCheck,SlidersHorizontal,Sparkles,Star,Building2,Users,Wallet} from 'lucide-react';
 import {supabase,euro} from './supabase';
 import {normalizedHotelCard} from './catalogModel';
 const unpack=async op=>{const {data,error}=await op;if(error)throw Error(error.message);return data||[]};
@@ -25,6 +26,13 @@ export default function SearchJourney({route,navigate,notify,fail}){
  const [hotelPolicy,setHotelPolicy]=useState({refundable_cancel_hours_v12_3:48,checkin_start_time:'14:00',checkin_end_time:'23:59',checkout_start_time:'07:00',checkout_end_time:'12:00',time_zone:'UTC'});
  const [lightbox,setLightbox]=useState('');
  const [catalogue,setCatalogue]=useState([]);
+ const [roomCatalogue,setRoomCatalogue]=useState([]),[roomCatalogueStatus,setRoomCatalogueStatus]=useState('loading'),[roomCatalogueRetry,setRoomCatalogueRetry]=useState(0);
+ const [offerStatus,setOfferStatus]=useState({key:'',pending:false,failed:[]}),[offerRetry,setOfferRetry]=useState(0);
+ const [resultGuests,setResultGuests]=useState({rooms:1,adults:2,children:0});
+ useEffect(()=>{let active=true;setRoomCatalogueStatus('loading');loadPublishedRoomCatalogue(supabase)
+  .then(rows=>{if(active){setRoomCatalogue(rows);setRoomCatalogueStatus('ready')}})
+  .catch(()=>{if(active)setRoomCatalogueStatus('error')});return()=>{active=false}},[roomCatalogueRetry]);
+
  useEffect(()=>{let active=true;(async()=>{try{const data=[];for(let start=0;start<10000;start+=500){const part=await unpack(supabase.from('hotels').select('name,city,country').eq('status','published').order('id').range(start,start+499));data.push(...part);if(part.length<500)break;}if(active)setCatalogue(data)}catch{/* Suggestions locales restent disponibles. */}})();return()=>{active=false}},[]);
  const destinationOptions=useMemo(()=>[...catalogue.flatMap(h=>[h.name,h.city,h.country]),...results.flatMap(h=>[h.hotel_name,h.city,h.country]),...countryOptions('fr'),...cityOptions('')],[catalogue,results]);
  const [bookingStep,setBookingStep]=useState(1);
@@ -45,7 +53,10 @@ export default function SearchJourney({route,navigate,notify,fail}){
    if(!hotel||!active)return;
    const [opts,pr,images,details]=await Promise.all([unpack(supabase.rpc('hotel_options_v11',{p_hotel:rawId,p_checkin:ci,p_checkout:co})),unpack(supabase.from('hotel_promotions').select('code,label,kind,description,discount_percent,hotel_promotion_periods(date_start,date_end,discount_percent)').eq('hotel_id',rawId).eq('is_public',true)),unpack(supabase.from('hotel_gallery_v10_4').select('id,room_id,photo_url').eq('hotel_id',rawId)),unpack(supabase.from('room_types').select('id,name,display_name,description,capacity,photo_url').eq('hotel_id',rawId).eq('is_public',true))]);
    if(!active)return;
-   setCheckin(ci);setCheckout(co);setQuery(params.get('city')||'');setRooms(Number(params.get('rooms')||1));setAdults(Number(params.get('adults')||2));setChildren(Number(params.get('children')||0));setResults(rs.map(h=>normalizedHotelCard(h)));setOptions(opts);setPromos(pr);setGallery(images);setRoomInfo(details);setRoomType('');setChosenBoard('');setSelectedPromo('');setFareType('refundable');setVerifiedDates(`${ci}|${co}`);setSelected(normalizedHotelCard(hotel));setSearched(true);
+   const meta=await unpack(supabase.from('hotels').select('id,property_type,highlights').in('id',rs.map(x=>x.hotel_id)));
+   if(!active)return;
+   setPropertyMap(Object.fromEntries(meta.map(x=>[x.id,x.property_type])));setHotelAmenities(Object.fromEntries(meta.map(x=>[x.id,Array.isArray(x.highlights)?x.highlights:[]])));
+   setResultGuests({rooms:Number(params.get('rooms')||1),adults:Number(params.get('adults')||2),children:Number(params.get('children')||0)});setCheckin(ci);setCheckout(co);setQuery(params.get('city')||'');setRooms(Number(params.get('rooms')||1));setAdults(Number(params.get('adults')||2));setChildren(Number(params.get('children')||0));setResults(rs.map(h=>normalizedHotelCard(h)));setOptions(opts);setPromos(pr);setGallery(images);setRoomInfo(details);setRoomType('');setChosenBoard('');setSelectedPromo('');setFareType('refundable');setVerifiedDates(`${ci}|${co}`);setSelected(normalizedHotelCard(hotel));setSearched(true);
   }catch(ex){if(active)fail(ex)}})();
   return()=>{active=false};
  },[route]);
@@ -75,7 +86,7 @@ export default function SearchJourney({route,navigate,notify,fail}){
   e?.preventDefault?.();
   if(nights<1||nights>30){fail(Error('Sélectionne un séjour de 1 à 30 nuits.'));return}
   setBusy(true);setSelected(null);setChosen('');setRoomType('');setChosenBoard('');setSelectedPromo('');setOptions([]);setPromos([]);
-  try{const data=await unpack(supabase.rpc('hotel_search_v11',{p_checkin:checkin,p_checkout:checkout,p_city:query,p_rooms:rooms,p_adults:adults,p_children:children}));setResults(data.map(h=>normalizedHotelCard(h)));if(data.length){const ids=data.map(h=>h.hotel_id);const meta=await unpack(supabase.from('hotels').select('id,property_type,highlights').in('id',ids));setPropertyMap(Object.fromEntries(meta.map(x=>[x.id,x.property_type])));setHotelAmenities(Object.fromEntries(meta.map(x=>[x.id,Array.isArray(x.highlights)?x.highlights:[]])))}setFilterOptions({});setSearched(true);setVerifiedDates(`${checkin}|${checkout}`);setTerm(query)}
+  try{const data=await unpack(supabase.rpc('hotel_search_v11',{p_checkin:checkin,p_checkout:checkout,p_city:query,p_rooms:rooms,p_adults:adults,p_children:children}));if(data.length){const ids=data.map(h=>h.hotel_id);const meta=await unpack(supabase.from('hotels').select('id,property_type,highlights').in('id',ids));setPropertyMap(Object.fromEntries(meta.map(x=>[x.id,x.property_type])));setHotelAmenities(Object.fromEntries(meta.map(x=>[x.id,Array.isArray(x.highlights)?x.highlights:[]])))}else{setPropertyMap({});setHotelAmenities({})}setResults(data.map(h=>normalizedHotelCard(h)));setFilterOptions({});setOfferStatus({key:'',pending:true,failed:[]});setResultGuests({rooms,adults,children});setSearched(true);setVerifiedDates(`${checkin}|${checkout}`);setTerm(query)}
   catch(ex){setResults([]);fail(ex)}finally{setBusy(false)}
  };
  const openHotel=async(h)=>{
@@ -120,7 +131,18 @@ export default function SearchJourney({route,navigate,notify,fail}){
   }catch(ex){fail(ex)}finally{setBusy(false)}
  };
  const changeDates=async(e)=>{e.preventDefault();await searchHotels()};
- useEffect(()=>{if(!searched||selected||!results.length)return;let active=true;Promise.all(results.map(h=>supabase.rpc('hotel_options_v11',{p_hotel:h.hotel_id,p_checkin:checkin,p_checkout:checkout}).then(({data,error})=>error?[]:(data||[])))).then(groups=>{if(active)setFilterOptions(Object.fromEntries(results.map((h,i)=>[h.hotel_id,groups[i]])))});return()=>{active=false}},[searched,results,checkin,checkout,selected]);
+ const offerKey=verifiedDates&&results.length?verifiedDates+'|'+results.map(h=>h.hotel_id).join(','):'';
+ const offerPending=Boolean(offerKey&&searched&&(offerStatus.key!==offerKey||offerStatus.pending));
+ useEffect(()=>{
+  if(!searched||selected||!offerKey)return;
+  let active=true;const [ci,co]=verifiedDates.split('|');
+  setOfferStatus({key:offerKey,pending:true,failed:[]});setFilterOptions({});
+  loadOfferFilters(supabase,results,ci,co,{isActive:()=>active}).then(({offers,failed})=>{
+   if(active){setFilterOptions(offers);setOfferStatus({key:offerKey,pending:false,failed})}
+  });
+  return()=>{active=false};
+ },[searched,results,verifiedDates,selected,offerRetry]);
+
  // Read only public hotel gallery photos, in one query per results page.
  useEffect(()=>{
   if(!results.length||selected)return;
@@ -135,9 +157,24 @@ export default function SearchJourney({route,navigate,notify,fail}){
    });
   return()=>{alive=false};
  },[results,selected]);
- const matchingOffers=h=>(filterOptions[h.hotel_id]||[]).filter(o=>(o.capacity||2)*rooms>=adults+children&&(!roomFilter||o.room_name===roomFilter)&&(!boardFilter||o.board===boardFilter));
+ const matchingOffers=h=>(filterOptions[h.hotel_id]||[]).filter(o=>eligibleOffer(o,{...resultGuests,roomFilter,boardFilter}));
+ const resultIds=new Set(results.map(h=>h.hotel_id));
+ const confirmedOffers=offerPending?[]:Object.values(filterOptions).flat().filter(o=>eligibleOffer(o,resultGuests));
+ const availableRooms=roomChoices(
+  searched&&results.length&&!offerPending&&!offerStatus.failed.length?confirmedOffers:roomCatalogue.filter(r=>!searched||!results.length||resultIds.has(r.hotel_id)),
+  roomFilter,
+  [...confirmedOffers,...roomCatalogue.filter(r=>roomFilter&&normalizeText(r.name)===roomFilter)]
+ );
+ const checkingRoomFilters=Boolean((roomFilter||boardFilter)&&offerPending);
+ const failedRoomFilters=Boolean((roomFilter||boardFilter)&&!offerPending&&offerStatus.failed.length);
+
+ const visiblePrice=h=>{
+  if(!roomFilter&&!boardFilter)return h.from_price;
+  const prices=matchingOffers(h).map(o=>Number(o.total_price)*resultGuests.rooms).filter(Number.isFinite);
+  return prices.length?Math.min(...prices):null;
+ };
  const amenitiesAvailable=[...new Map(Object.values(hotelAmenities).flat().filter(Boolean).map(a=>[String(a).trim().toLocaleLowerCase('fr'),String(a).trim()])).values()].sort((a,b)=>{const ia=STANDARD_AMENITIES.indexOf(a),ib=STANDARD_AMENITIES.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b,'fr')});
- const filteredResults=results.filter(h=>amenityFilter.every(a=>(hotelAmenities[h.hotel_id]||[]).some(hh=>String(hh).trim().toLocaleLowerCase('fr')===a.toLocaleLowerCase('fr')))&&(!roomFilter&&!boardFilter||matchingOffers(h).length>0)&&(!starFilter||Number(h.stars)===Number(starFilter))&&(!propertyFilter||propertyMap[h.hotel_id]===propertyFilter));
+ const filteredResults=results.filter(h=>amenityFilter.every(a=>(hotelAmenities[h.hotel_id]||[]).some(hh=>String(hh).trim().toLocaleLowerCase('fr')===a.toLocaleLowerCase('fr')))&&(!roomFilter&&!boardFilter||(!offerPending&&matchingOffers(h).length>0))&&(!starFilter||Number(h.stars)===Number(starFilter))&&(!propertyFilter||propertyMap[h.hotel_id]===propertyFilter));
  return <div className={'nbx-journey '+(selected?'nbx-detail-view':'nbx-list-view')}>
   {lightbox&&<div className="nat-lightbox" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={()=>setLightbox('')}><button className="nat-lightbox-close" type="button" onClick={()=>setLightbox('')}>Fermer ×</button><img src={lightbox} alt="Vue de l'établissement" onClick={e=>e.stopPropagation()}/></div>}
   {!selected&&<section className="nbx-hero">
@@ -146,15 +183,15 @@ export default function SearchJourney({route,navigate,notify,fail}){
   {!selected&&<div className="nbx-unified-search" aria-label="Recherche et filtres d’hôtels">
     <form className="nbx-searchbox" onSubmit={changeDates}>
     <label className="nbx-destination"><span><MapPin size={16}/> Destination ou hôtel</span><SmartInput options={destinationOptions} aria-label="Ville, pays ou nom d'hôtel" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ville, pays ou nom d'hôtel"/></label>
-    <label><span><CalendarDays size={16}/> Arrivée</span><input type="date" min={nextDate(0)} required value={checkin} onChange={e=>setCheckin(e.target.value)}/></label>
-    <label><span><CalendarDays size={16}/> Départ</span><input type="date" min={checkin} required value={checkout} onChange={e=>setCheckout(e.target.value)}/></label>
-    <label><span><Users size={16}/> Chambres</span><select value={rooms} onChange={e=>setRooms(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n}</option>)}</select></label>
+    <label className="nbx-search-arrival"><span><CalendarDays size={16}/> Arrivée</span><input type="date" min={nextDate(0)} required value={checkin} onChange={e=>setCheckin(e.target.value)}/></label>
+    <label className="nbx-search-departure"><span><CalendarDays size={16}/> Départ</span><input type="date" min={checkin} required value={checkout} onChange={e=>setCheckout(e.target.value)}/></label>
+    <label className="nbx-search-rooms"><span><Users size={16}/> Chambres</span><select value={rooms} onChange={e=>setRooms(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n}</option>)}</select></label>
+    <label className="nbx-search-category"><span><Star size={16}/> Catégorie</span><select value={starFilter} onChange={e=>setStarFilter(e.target.value)}><option value="">Toutes les catégories</option>{[5,4,3,2,1].map(n=><option value={n} key={n}>{n} étoiles</option>)}</select></label>
+    <label className="nbx-search-property"><span><Building2 size={16}/> Type d'établissement</span><select value={propertyFilter} onChange={e=>setPropertyFilter(e.target.value)}><option value="">Tous les types</option><option value="hotel">Hôtel</option><option value="aparthotel">Appart'hôtel</option><option value="apartment">Appartement</option></select></label>
     <button className="nbx-search-button" disabled={busy}><Search size={20}/>{busy?'Recherche en cours…':'Rechercher'}</button>
   </form>
     <aside className={`nbx-filters ${filtersExpanded?'is-expanded':'is-collapsed'}`}><div className="nbx-filter-heading"><button type="button" className="natstay-filter-trigger" aria-expanded={filtersExpanded} aria-controls="natstay-advanced-filters" onClick={()=>setFiltersExpanded(v=>!v)}><SlidersHorizontal size={19}/><strong>Affiner la recherche</strong><span>{amenityFilter.length?` · ${amenityFilter.length} équipement(s)`:""}</span><ChevronRight size={17} className={filtersExpanded?"is-open":""}/></button></div><div id="natstay-advanced-filters" className="natstay-advanced-filters" hidden={!filtersExpanded}>
-       <label>Catégorie<select value={starFilter} onChange={e=>setStarFilter(e.target.value)}><option value="">Toutes les catégories</option>{[5,4,3,2,1].map(n=><option value={n} key={n}>{n} étoiles</option>)}</select></label>
-       <label>Type d'établissement<select value={propertyFilter} onChange={e=>setPropertyFilter(e.target.value)}><option value="">Tous les types</option><option value="hotel">Hôtel</option><option value="aparthotel">Appart'hôtel</option><option value="apartment">Appartement</option></select></label>
-       <label>Catégorie de chambre<select value={roomFilter} onChange={e=>setRoomFilter(e.target.value)}><option value="">Toutes les chambres</option>{[...new Set(Object.values(filterOptions).flat().map(x=>x.room_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr')).map(name=><option key={name} value={name}>{name}</option>)}</select></label>
+       <label>Catégorie de chambre<select value={roomFilter} onChange={e=>setRoomFilter(e.target.value)}><option value="">Toutes les chambres</option>{availableRooms.map(room=><option key={room.value} value={room.value}>{room.label}</option>)}</select>{roomCatalogueStatus==='error'&&!availableRooms.length&&<small>Impossible de charger le catalogue. <button type="button" className="nbx-room-retry" onClick={()=>setRoomCatalogueRetry(n=>n+1)}>Réessayer</button></small>}{roomCatalogueStatus==='loading'&&!availableRooms.length&&<small role="status">Chargement des chambres…</small>}{roomCatalogueStatus==='ready'&&!availableRooms.length&&<small>Aucune catégorie publiée pour cette sélection.</small>}</label>
        <label>Pension<select value={boardFilter} onChange={e=>setBoardFilter(e.target.value)}><option value="">Toutes les pensions</option>{Object.entries(BOARD_NAMES).map(([v,label])=><option value={v} key={v}>{label}</option>)}</select></label>
        <div className="natstay-amenities"><strong>Points forts et équipements</strong><div className="natstay-amenity-grid">{amenitiesAvailable.length?amenitiesAvailable.map(a=><label key={a} className="natstay-amenity-choice"><input type="checkbox" checked={amenityFilter.includes(a)} onChange={e=>setAmenityFilter(old=>e.target.checked?[...old,a]:old.filter(x=>x!==a))}/><span>{a}</span></label>):<span className="muted">Recherchez des hôtels pour afficher les équipements disponibles.</span>}</div></div><button className="nbx-reset" type="button" onClick={()=>{setStarFilter('');setPropertyFilter('');setRoomFilter('');setBoardFilter('');setAmenityFilter([])}}>Effacer les filtres</button></div>
       </aside>
@@ -162,12 +199,14 @@ export default function SearchJourney({route,navigate,notify,fail}){
   {!selected?<>
     <section className="nbx-results-layout">
       <div className="nbx-results">
-       <header className="nbx-section-header"><div><span className="nbx-eyebrow">VOTRE SÉLECTION</span><h2>{searched?'Les établissements pour votre séjour':'Découvrez votre prochain séjour'}</h2><p>{searched?`${nights} nuit${nights>1?'s':''} · Prix pour le séjour complet · ${filteredResults.length} établissement${filteredResults.length>1?'s':''}`:'Choisissez vos dates et votre destination pour consulter les offres.'}</p></div></header>
-       {searched&&!filteredResults.length&&<div className="nbx-empty"><Search size={34}/><h3>Aucun établissement trouvé</h3><p>Essayez une autre destination ou modifiez vos dates et filtres.</p></div>}
+       <header className="nbx-section-header"><div><span className="nbx-eyebrow">VOTRE SÉLECTION</span><h2>{searched?'Les établissements pour votre séjour':'Découvrez votre prochain séjour'}</h2><p>{checkingRoomFilters?'Vérification des offres…':searched?`${nights} nuit${nights>1?'s':''} · Prix pour le séjour complet · ${filteredResults.length} établissement${filteredResults.length>1?'s':''}`:'Choisissez vos dates et votre destination pour consulter les offres.'}</p></div></header>
+       {checkingRoomFilters&&<div className="alert info" role="status">Vérification des chambres et pensions disponibles…</div>}
+       {failedRoomFilters&&<div className="alert info" role="status">Certaines offres n’ont pas pu être vérifiées. <button type="button" onClick={()=>setOfferRetry(n=>n+1)}>Réessayer</button></div>}
+       {searched&&!checkingRoomFilters&&!failedRoomFilters&&!filteredResults.length&&<div className="nbx-empty"><Search size={34}/><h3>Aucun établissement trouvé</h3><p>Essayez une autre destination ou modifiez vos dates et filtres.</p></div>}
        {filteredResults.map(h=><article className="nbx-hotel-card" key={h.hotel_id}>
           <div className="nbx-hotel-photo">{(h.cover_url||resultPhotos[h.hotel_id]?.length)?<ImageCarousel images={[...(h.cover_url?[{url:h.cover_url}]:[]),...(resultPhotos[h.hotel_id]||[])]} alt={h.hotel_name} onOpen={setLightbox} showCount={false}/>:<div className="nbx-image-empty"><Hotel size={46}/><span>Photos à venir</span></div>}</div>
           <div className="nbx-hotel-info"><div className="nbx-stars" aria-label={`${h.stars||0} étoiles`}>{'★'.repeat(Math.min(5,Math.max(0,Number(h.stars)||0)))}</div><h3>{h.hotel_name}</h3><p className="nbx-location"><MapPin size={15}/>{[h.city,h.country].filter(Boolean).join(', ')}</p><p className="nbx-description">{h.description||'Découvrez les chambres et prestations proposées pour cet établissement.'}</p><div className="nbx-info-chips"><span><ShieldCheck size={15}/> Réservation professionnelle</span><span><CalendarDays size={15}/> {nights} nuit{nights>1?'s':''}</span></div></div>
-          <div className="nbx-hotel-price"><small>À partir de</small><strong>{h.from_price==null?'Sur demande':money(h.from_price)}</strong><span>Tarif du séjour</span><button type="button" onClick={()=>openHotel(h)} disabled={busy}>Voir l'hôtel <ArrowRight size={17}/></button></div>
+          <div className="nbx-hotel-price"><small>À partir de</small><strong>{visiblePrice(h)==null?'Sur demande':money(visiblePrice(h))}</strong><span>Tarif du séjour</span><button type="button" onClick={()=>openHotel(h)} disabled={busy}>Voir l'hôtel <ArrowRight size={17}/></button></div>
         </article>)}
       </div>
     </section>
