@@ -42,7 +42,7 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: 'true'
-          GITHUB_PAGES_CUSTOM_DOMAIN: ${{ vars.GITHUB_PAGES_CUSTOM_DOMAIN }}
+          GITHUB_PAGES_CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
@@ -51,7 +51,7 @@ jobs:
         run: npm run check:dist
         env:
           GITHUB_PAGES: 'true'
-          GITHUB_PAGES_CUSTOM_DOMAIN: ${{ vars.GITHUB_PAGES_CUSTOM_DOMAIN }}
+          GITHUB_PAGES_CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
       - name: Configure Pages
         uses: actions/configure-pages@v5
