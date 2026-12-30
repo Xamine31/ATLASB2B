@@ -1,11 +1,11 @@
 
 /* NATSTAY — équipements au sein du panneau Affiner la recherche */
-.natstay-amenities{grid-column:1/-1;border-top:1px solid #dfe7ef;padding-top:12px;margin-top:3px;min-width:0}
-.natstay-amenities>strong{display:block;color:#173f68;font-size:.86rem;margin-bottom:8px}
+.natstay-amenities{grid-column:1/-1;border-top:1px solid #e0ebee;padding-top:12px;margin-top:3px;min-width:0}
+.natstay-amenities>strong{display:block;color:#1e5561;font-size:.86rem;margin-bottom:8px}
 .natstay-amenity-grid{display:flex;flex-wrap:wrap;gap:7px 12px;max-height:150px;overflow:auto;padding:3px 1px}
-.natstay-amenity-choice{display:inline-flex!important;align-items:center!important;gap:7px;cursor:pointer;background:#f6f9fc;padding:8px 11px;border:1px solid #dae4ed;border-radius:10px;font-size:.82rem;min-height:38px;max-width:100%;margin:0!important}
-.natstay-amenity-choice input{width:17px!important;height:17px!important;accent-color:#173f68;flex:0 0 auto;margin:0!important}
-.natstay-amenity-choice:has(input:checked){background:#e8f2fd;border-color:#94bce1}
+.natstay-amenity-choice{display:inline-flex!important;align-items:center!important;gap:7px;cursor:pointer;background:#fbfaf8;padding:8px 11px;border:1px solid #dce8eb;border-radius:10px;font-size:.82rem;min-height:38px;max-width:100%;margin:0!important}
+.natstay-amenity-choice input{width:17px!important;height:17px!important;accent-color:#1e5561;flex:0 0 auto;margin:0!important}
+.natstay-amenity-choice:has(input:checked){background:#f8f6f3;border-color:#9bcfda}
 .natstay-documents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .natstay-documents .card{min-width:0}
 @media (max-width:600px){.natstay-amenity-grid{max-height:180px}.natstay-amenity-choice{font-size:.8rem}}
@@ -13,8 +13,8 @@
 /* NATSTAY V12.8 : filtre avancé replié à la demande sur tous les écrans. */
 .nbx-unified-search .nbx-filters{display:block!important;position:relative!important;grid-template-columns:none!important;min-height:0;}
 .nbx-unified-search .nbx-filter-heading{display:block!important;margin:0!important;grid-column:auto!important}
-.natstay-filter-trigger{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#173f68;text-align:left;font-size:.88rem;font-weight:700;cursor:pointer;padding:7px 3px;min-height:40px}
-.natstay-filter-trigger span{font-size:.77rem;font-weight:500;color:#576d81}
+.natstay-filter-trigger{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#1e5561;text-align:left;font-size:.88rem;font-weight:700;cursor:pointer;padding:7px 3px;min-height:40px}
+.natstay-filter-trigger span{font-size:.77rem;font-weight:500;color:#5b777d}
 .natstay-filter-trigger svg:last-child{margin-left:auto;transition:transform .18s ease;flex-shrink:0}
 .natstay-filter-trigger svg:last-child.is-open{transform:rotate(90deg)}
 .natstay-advanced-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:10px 0 2px}
@@ -29,39 +29,39 @@
 .auth-hero .nat-auth-brand img{object-fit:contain!important;max-height:130px!important}
 
 /* V12.9 — identité NATSTAY : bleu nuit, or doux, ivoire. */
-:root{--natstay-navy:#071b39;--natstay-gold:#e7b75d;--natstay-gold-dark:#a97522;--natstay-ivory:#fffaf0}
-.app-frame .v9-sidebar{background:linear-gradient(170deg,#06162f 0%,#0b2f58 57%,#082343 100%)!important}
-.app-frame .v9-sidebar .nav.active{background:linear-gradient(115deg,#f3d48f,#e6b458)!important;color:#142744!important;border-color:#f6dfa9!important}
-.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{height:112px!important;min-height:112px!important;max-height:112px!important;border:1px solid #e7b75d50!important;background:linear-gradient(145deg,#04142c,#0b284a)!important;border-radius:14px!important;padding:5px!important;overflow:hidden!important}
+:root{--natstay-navy:#0b2d35;--natstay-gold:#d49570;--natstay-gold-dark:#965935;--natstay-ivory:#fcf6f3}
+.app-frame .v9-sidebar{background:linear-gradient(170deg,#09252c 0%,#124651 57%,#0d353e 100%)!important}
+.app-frame .v9-sidebar .nav.active{background:linear-gradient(115deg,#e5b79d,#d2916c)!important;color:#183940!important;border-color:#ebc8b4!important}
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{height:112px!important;min-height:112px!important;max-height:112px!important;border:1px solid #d4957050!important;background:linear-gradient(145deg,#072329,#103b45)!important;border-radius:14px!important;padding:5px!important;overflow:hidden!important}
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{width:100%!important;height:100%!important;max-height:102px!important;object-fit:contain!important;object-position:center!important}
 .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{height:76px!important;min-height:76px!important;max-height:76px!important;padding:3px!important}
 .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{max-height:70px!important;object-fit:contain!important}
-.app-frame .primary{background:linear-gradient(115deg,#0e3c69,#09284c)!important;border-color:#c9953e!important;color:#fff!important}
-.app-frame .primary:hover{background:linear-gradient(115deg,#123f6c,#0b2747)!important;border-color:#e7b75d!important}
-.app-frame .natstay-filter-trigger{color:#0a2b50}
-.app-frame .natstay-amenity-choice:has(input:checked){background:#fff5e3;border-color:#d6a652;color:#4a3517}
-.app-frame .natstay-amenity-choice input{accent-color:#c9953e}
-.natstay-amenities-editor{border:1px solid #dce5ee;border-radius:13px;padding:14px;min-width:0;margin:6px 0}
-.natstay-amenities-editor legend{font-weight:750;color:#092b50;padding:0 6px}
+.app-frame .primary{background:linear-gradient(115deg,#165361,#0f3c46)!important;border-color:#b67651!important;color:#fff!important}
+.app-frame .primary:hover{background:linear-gradient(115deg,#1a5764,#103942)!important;border-color:#d49570!important}
+.app-frame .natstay-filter-trigger{color:#103f4a}
+.app-frame .natstay-amenity-choice:has(input:checked){background:#faefe8;border-color:#c48764;color:#432c1e}
+.app-frame .natstay-amenity-choice input{accent-color:#b67651}
+.natstay-amenities-editor{border:1px solid #deeaec;border-radius:13px;padding:14px;min-width:0;margin:6px 0}
+.natstay-amenities-editor legend{font-weight:750;color:#0f3f4a;padding:0 6px}
 .natstay-amenities-editor .natstay-amenity-grid{max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:9px}
 .natstay-amenities-editor .natstay-amenity-choice{min-height:43px}
 .natstay-amenities-editor:disabled{opacity:.7}
-.natstay-report-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border:1px solid #e4d3b5;background:linear-gradient(115deg,#fffdfa,#fff6e8)}
-.natstay-report-card h3{margin:0 0 7px;color:#0a2b50}
-.natstay-report-card p{max-width:680px;margin:0;color:#526174}
+.natstay-report-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border:1px solid #ddc8bc;background:linear-gradient(115deg,#fefcfb,#fbf2ec)}
+.natstay-report-card h3{margin:0 0 7px;color:#103f4a}
+.natstay-report-card p{max-width:680px;margin:0;color:#556c71}
 .natstay-report-card .report-actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
 .natstay-report-card select{min-width:170px;height:40px}
 @media(max-width:850px){.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{height:98px!important;min-height:98px!important;max-height:98px!important}.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{max-height:91px!important}}
 @media(max-width:600px){.natstay-report-card .report-actions,.natstay-report-card .report-actions button,.natstay-report-card .report-actions label{width:100%}.natstay-amenities-editor .natstay-amenity-grid{grid-template-columns:1fr}}
 
-.app-frame .outline-btn:hover{border-color:#d6a652!important;background:#fff9ed!important}
-.app-frame .eyebrow{color:#ac7d32}
-.app-frame .nat-welcome .eyebrow,.app-frame .finance-banner .eyebrow{color:#f3cd81}
+.app-frame .outline-btn:hover{border-color:#c48764!important;background:#fcf5f0!important}
+.app-frame .eyebrow{color:#9b6343}
+.app-frame .nat-welcome .eyebrow,.app-frame .finance-banner .eyebrow{color:#e3af91}
 
 
 /* NATSTAY V12.9.3 — sidebar identity: user-approved crown logo and new NS monogram. */
 .app-frame .v9-sidebar{
- background:linear-gradient(155deg,#06162f 0%,#0b325f 43%,#175589 74%,#0c315b 100%)!important;
+ background:linear-gradient(155deg,#09252c 0%,#124b58 43%,#216e7f 74%,#134854 100%)!important;
  background-attachment:local!important;
 }
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{
@@ -69,9 +69,9 @@
  width:100%!important;max-width:100%!important;
  height:118px!important;min-height:118px!important;max-height:118px!important;
  margin:1px 0 12px!important;padding:5px 8px!important;
- border-radius:14px!important;border:1px solid rgba(232,188,106,.35)!important;
- background:linear-gradient(135deg,#04132b,#092749)!important;
- box-shadow:0 6px 21px rgba(0,8,27,.18)!important;overflow:hidden!important;
+ border-radius:14px!important;border:1px solid rgba(214,157,124,.35)!important;
+ background:linear-gradient(135deg,#072228,#0e3a44)!important;
+ box-shadow:0 6px 21px rgba(3,20,24,.18)!important;overflow:hidden!important;
 }
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{
  display:block!important;width:100%!important;height:100%!important;max-height:108px!important;
@@ -83,12 +83,12 @@
   height:62px!important;min-height:62px!important;max-height:62px!important;
   width:58px!important;margin:2px auto 15px!important;padding:0!important;
   border-radius:14px!important;
-  background:linear-gradient(140deg,#123b65,#061b37)!important;
+  background:linear-gradient(140deg,#19515e,#0a2b33)!important;
  }
  .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{display:none!important}
  .app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact::after{
   content:"NS"!important;display:grid!important;place-items:center!important;
-  color:#edc477!important;font-family:Georgia,serif!important;font-size:23px!important;
+  color:#dca788!important;font-family:Georgia,serif!important;font-size:23px!important;
   font-weight:700!important;letter-spacing:-.08em!important;
  }
 }
@@ -112,7 +112,87 @@
 .nat-password-input{position:relative;width:100%;min-width:0}
 .nat-password-input>input{width:100%;padding-inline-end:52px!important;direction:ltr}
 html[dir="rtl"] .nat-password-input>input{padding-left:52px!important;padding-right:12px!important}
-.nat-password-input>button.nat-password-toggle{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;min-width:44px;width:44px;height:40px;padding:0!important;margin:0!important;border:0!important;border-radius:8px;background:transparent!important;color:#385372;box-shadow:none!important;cursor:pointer}
-.nat-password-input>button.nat-password-toggle:hover{background:#e8f0f8!important;color:#082b55}
-.nat-password-input>button.nat-password-toggle:focus-visible{outline:2px solid #1d5b9d;outline-offset:1px}
+.nat-password-input>button.nat-password-toggle{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;min-width:44px;width:44px;height:40px;padding:0!important;margin:0!important;border:0!important;border-radius:8px;background:transparent!important;color:#3d646d;box-shadow:none!important;cursor:pointer}
+.nat-password-input>button.nat-password-toggle:hover{background:#f7f5f0!important;color:#0f434e}
+.nat-password-input>button.nat-password-toggle:focus-visible{outline:2px solid #287f92;outline-offset:1px}
 .nat-password-input>input::-ms-reveal,.nat-password-input>input::-ms-clear{display:none}
+
+/* V12.9.6 — preserve the desktop layout; only expose new navigation controls on mobile. */
+.app-frame .nat-mobile-close,.app-frame .nat-mobile-logout,.app-frame .nat-mobile-top-logout{display:none}
+.app-frame .nat-mobile-brand-fallback{color:#e2b296;font:700 22px Georgia,serif}
+.app-frame .nat-inventory-preview{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere;margin-top:12px}
+.app-frame .nat-inventory-preview p{margin:4px 0}
+@media(min-width:851px){.app-frame.sidebar-compact .nat-mobile-brand-fallback{display:none}}
+@media(max-width:850px){
+ .app-frame .v9-sidebar,.app-frame.sidebar-compact .v9-sidebar{height:100vh;height:100dvh;max-height:100dvh;width:min(310px,calc(100vw - 20px))!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));visibility:hidden}
+ .app-frame .v9-sidebar.mobile-visible{visibility:visible}
+ .app-frame .v9-sidebar>*{flex-shrink:0;min-width:0}
+ .app-frame .v9-sidebar .v9-nav{flex:1 0 auto}
+ .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact,.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{flex-shrink:0;height:90px!important;min-height:90px!important;max-height:90px!important;padding:4px!important}
+ .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11,.app-frame.sidebar-compact .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img.nat-brand-v11{max-height:80px!important;display:block!important;object-fit:contain!important}
+ .app-frame .nat-mobile-close,.app-frame .nat-mobile-logout{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;background:#ffffff12;color:white;border:1px solid #ffffff36;border-radius:10px;padding:8px;margin:0 0 8px}
+ .app-frame .nat-mobile-close{align-self:flex-end;width:44px}
+ .app-frame .nat-mobile-logout{width:100%;margin:0}
+ .app-frame .sidebar-bottom .signout{display:none!important}
+ .app-frame .v9-topbar{min-height:64px;height:64px;padding:0 10px!important;gap:6px}
+ .app-frame .v9-topbar .topbar-left{flex:1 1 auto;min-width:0;overflow:hidden;gap:7px}
+ .app-frame .v9-topbar .topbar-right{flex:0 0 auto;gap:6px}
+ .app-frame .v9-topbar .crumb,.app-frame .v9-topbar .crumb-separator,.app-frame .v9-topbar .mode-label{display:none}
+ .app-frame .v9-topbar .mobile-menu-btn,.app-frame .v9-topbar .top-account,.app-frame .nat-mobile-top-logout{flex:0 0 44px;width:44px;height:44px;min-width:44px;padding:7px}
+ .app-frame .nat-mobile-top-logout{display:grid;place-items:center;background:#fbfaf8;color:#1e5561;border:1px solid #e0ebee;border-radius:12px;box-shadow:none}
+ .app-frame .v9-content,.app-frame .v9-main{min-width:0;max-width:100%}
+ .app-frame .nat-inventory-preview .actions{flex-wrap:wrap}
+}
+
+/* V12.9.7 — controls shared across the original desktop/mobile architecture */
+.nat-smart-wrap,.nat-select-wrap{position:relative;display:block;min-width:0;width:100%}
+.nat-select-wrap{display:grid;gap:5px}
+.nat-smart-options{position:absolute;inset-inline:0;top:calc(100% + 3px);z-index:80;display:grid;max-height:240px;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid #cfddd9;border-radius:10px;box-shadow:0 12px 30px #0c2d3425}
+.nat-smart-options>[role=option]{padding:10px 12px;min-height:40px;color:#173b43;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.nat-smart-options>[role=option]:hover,.nat-smart-options>[role=option].active{background:#e8f1ef;color:#0c2d34}
+.list-toolbar .nat-smart-wrap{flex:1}
+.nat-bulk-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0}
+.nat-room-bulk-row{display:flex;align-items:center;gap:12px;min-width:0}
+.app-frame .nat-room-bulk-row>input[type=checkbox],.app-frame .nat-bulk-actions input[type=checkbox]{width:22px;height:22px;flex-shrink:0;accent-color:#173b43}
+.nat-room-bulk-row .nat-room-list-item{flex:1;min-width:0;width:100%}
+.nat-photo-import{display:grid;gap:12px;padding:14px;margin:12px 0 18px;border:1px solid #ddd7cf;border-radius:12px;background:#f5eeea}
+.nat-dropzone{display:grid;gap:6px;border:2px dashed #b3c5bf;border-radius:12px;padding:12px;background:#fff}
+.nat-dropzone.drag{background:#e2eeeb;border-color:#173b43}
+.app-frame .nat-photo-import input[type=file]{padding:8px;display:block;margin-top:8px}
+.nat-photo-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
+.nat-photo-preview>div{position:relative;min-width:0;overflow:hidden;border-radius:8px;background:#e6e1d9}
+.nat-photo-preview img{width:100%;height:100px;object-fit:cover;display:block}
+.nat-photo-preview button{position:absolute;inset-inline-end:5px;top:5px;min-width:32px;min-height:32px;display:grid;place-items:center;padding:0;background:#0c2d34;color:white;border:0;border-radius:50%}
+.nat-photo-import progress{width:min(100%,400px);accent-color:#173b43}
+.nat-photo-import .alert{display:block;overflow-wrap:anywhere}
+@media(max-width:650px){.nat-room-bulk-row{gap:7px}.nat-bulk-actions button{flex:1 1 130px;min-height:44px}.nat-photo-import{padding:10px}.nat-smart-options>[role=option]{min-height:44px}.nat-room-bulk-row .nat-room-list-item{gap:7px}}
+
+/* RIVAGE — source of truth for the new visual identity (logo asset unchanged). */
+:root{--rivage-dark:#082e38;--rivage-petrol:#123e48;--rivage-copper:#c88861;--rivage-action:#a45c36;--rivage-ivory:#f7f1e8;--rivage-ink:#12313a;--navy:#123e48;--navy-dark:#082e38;--navy-mid:#205865;--gold:#c88861;--ink:#12313a;--cream:#f7f1e8;--line:#ded8ce;--muted:#58696a}
+html,body{background:var(--rivage-ivory);color:var(--rivage-ink)}
+.app-frame,.app-frame .v9-content,.app-frame .v9-main{background:var(--rivage-ivory)}
+.app-frame .v9-sidebar{background:linear-gradient(155deg,#082e38 0%,#123e48 63%,#103942 100%)!important}
+.app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{background:linear-gradient(145deg,#082e38,#123e48)!important;border-color:#c8886150!important}
+.app-frame .v9-sidebar .nav.active{background:#c88861!important;color:#082e38!important;border-color:#d6a180!important}
+.app-frame .v9-sidebar .nav.active svg{color:#082e38!important}
+.app-frame .v9-topbar{background:#fffdfa!important;border-color:#ded8ce!important}
+.app-frame h1,.app-frame h2,.app-frame h3,.app-frame h4{color:var(--rivage-dark)}
+.app-frame .primary,.app-frame .nbx-search-button,.app-frame .nbx-main-action,.app-frame .nbx-hotel-price button{background:#a45c36!important;color:#fff!important;border-color:#a45c36!important}
+.app-frame .primary:hover:not(:disabled),.app-frame .nbx-search-button:hover:not(:disabled),.app-frame .nbx-main-action:hover:not(:disabled),.app-frame .nbx-hotel-price button:hover:not(:disabled){background:#884a2b!important;border-color:#884a2b!important}
+.app-frame .outline-btn{color:#123e48!important;border-color:#b9c9c5!important;background:#fffdfa!important}
+.app-frame .outline-btn:hover{background:#f3e7dd!important;border-color:#c88861!important}
+.app-frame .card,.app-frame .nbx-hotel-card,.app-frame .nbx-unified-search{background:#fffdfa;border-color:#ded8ce}
+.app-frame .nbx-hero{background:linear-gradient(96deg,rgba(8,46,56,.95) 0%,rgba(18,62,72,.72) 48%,rgba(18,62,72,.08) 100%),url('./natstay-travel-hero.jpg') center 53%/cover}
+.app-frame .nat-welcome,.app-frame .finance-banner{background:linear-gradient(90deg,rgba(8,46,56,.94),rgba(18,62,72,.48)),url('./natstay-travel-hero.jpg') center 54%/cover no-repeat!important}
+.app-frame .nbx-hero h1,.app-frame .nat-welcome h2,.app-frame .finance-banner h2{color:#fff!important}
+.app-frame .nbx-hero h1 em,.app-frame .nbx-hero .nbx-eyebrow,.app-frame .nat-welcome .eyebrow,.app-frame .finance-banner .eyebrow{color:#e5ac8b!important}
+.app-frame .nbx-stars,.app-frame .eyebrow,.app-frame .nbx-eyebrow{color:#a45c36}
+.app-frame input:not([type=checkbox]):not([type=radio]),.app-frame select,.app-frame textarea{border-color:#c7d2ce;color:#12313a}
+.app-frame input[type=checkbox],.app-frame input[type=radio]{accent-color:#123e48}
+.app-frame button:focus-visible,.app-frame a:focus-visible,.app-frame input:focus-visible,.app-frame select:focus-visible,.app-frame textarea:focus-visible{outline-color:#a45c36!important}
+.auth-hero{background:linear-gradient(112deg,rgba(8,46,56,.96),rgba(18,62,72,.54)),url('./natstay-travel-hero.jpg') center/cover no-repeat!important}
+.auth-form{background:#f7f1e8!important}
+.auth-form .login{background:#fffdfa;border-color:#ded8ce;color:#12313a}
+.auth-form .login h2{color:#082e38}
+.auth-form .login .primary{background:#a45c36!important;border-color:#a45c36!important;color:white!important}
+.auth-hero .eyebrow{color:#e5ac8b!important}

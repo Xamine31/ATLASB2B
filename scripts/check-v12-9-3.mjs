@@ -4,7 +4,7 @@ const css=fs.readFileSync('src/natstay.css','utf8');
 const old=fs.readFileSync('src/nat-v12-1.css','utf8');
 const main=fs.readFileSync('src/main.jsx','utf8');
 const i18n=fs.readFileSync('src/i18n.jsx','utf8');
-assert.match(css,/linear-gradient\(155deg,#06162f/,'Missing navy-blue gradient');
+assert.match(css,/linear-gradient\(155deg,#082e38/,'Missing Rivage petrol gradient');
 assert.match(css,/content:"NS"!important/,'Compact monogram must be NS');
 assert.ok(!/content:"NB"/.test(old),'Old NB monogram remains');
 assert.ok(main.includes('natstay-sidebar-logo.webp'),'Sidebar must use cropped brand logo');

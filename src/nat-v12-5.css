@@ -1,30 +1,30 @@
 /* NATSTAY V12.5 — Responsive design system. Overrides are grouped by component.
    No booking logic or financial logic is modified. */
-:root{--nat25-ink:#133755;--nat25-blue:#135d91;--nat25-gold:#e5ad39;--nat25-border:#dce7f0;--nat25-surface:#fff;--nat25-shadow:0 12px 32px rgba(13,50,82,.08)}
+:root{--nat25-ink:#19454f;--nat25-blue:#1e7386;--nat25-gold:#cd7e51;--nat25-border:#deebee;--nat25-surface:#fff;--nat25-shadow:0 12px 32px rgba(19,66,76,.08)}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:95px}
 .app-frame .v9-content,.app-frame .v9-main,.nbx-journey,.nbx-unified-search,.nbx-booking-main,.nbx-booking-summary{min-width:0}
 .app-frame .v9-main{width:100%;max-width:1700px;margin-inline:auto;gap:22px}
 .app-frame .v9-topbar{min-width:0}
 .app-frame .v9-sidebar .nav{min-height:44px;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
-.app-frame .v9-sidebar .nav:focus-visible,.app-frame button:focus-visible,.app-frame a:focus-visible,.app-frame input:focus-visible,.app-frame select:focus-visible,.app-frame textarea:focus-visible{outline:3px solid #e8ad39;outline-offset:2px}
+.app-frame .v9-sidebar .nav:focus-visible,.app-frame button:focus-visible,.app-frame a:focus-visible,.app-frame input:focus-visible,.app-frame select:focus-visible,.app-frame textarea:focus-visible{outline:3px solid #d08052;outline-offset:2px}
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact{overflow:visible;min-width:0;gap:8px;align-items:center}
 .app-frame .v9-sidebar .v9-logo.nat-brand.nat-brand-compact img{object-fit:contain;object-position:center;flex-shrink:0}
 .nbx-journey{--nbx-line:var(--nat25-border)}
 .nbx-hero{isolation:isolate;overflow:hidden}
 .nbx-hero h1{max-width:750px;text-wrap:balance;line-height:1.13}
 .nbx-hero p{max-width:640px;line-height:1.65}
-.nbx-unified-search{top:88px!important;z-index:24;box-shadow:0 12px 36px #092f4e1d;border-color:#dbe7f0;border-radius:17px;scroll-margin-top:90px}
+.nbx-unified-search{top:88px!important;z-index:24;box-shadow:0 12px 36px #0f3e481d;border-color:#ddebee;border-radius:17px;scroll-margin-top:90px}
 .nbx-unified-search .nbx-searchbox{gap:12px;padding:13px 15px!important;align-items:end}
 .nbx-unified-search .nbx-filters{gap:9px!important;padding:10px 15px 13px!important}
 .nbx-unified-search .nbx-filter-heading h3{font-size:12px;font-weight:800;letter-spacing:.01em;color:var(--nat25-ink)}
-.nbx-unified-search input,.nbx-unified-search select{width:100%;min-width:0;min-height:42px;border-radius:10px!important;border:1px solid #d5e3ee!important;background:#fff!important;box-shadow:none!important}
+.nbx-unified-search input,.nbx-unified-search select{width:100%;min-width:0;min-height:42px;border-radius:10px!important;border:1px solid #d7e8ec!important;background:#fff!important;box-shadow:none!important}
 .nbx-unified-search label{min-width:0;line-height:1.4}
 .nbx-unified-search .nbx-search-button,.nbx-main-action{min-height:44px;border-radius:11px;font-weight:750}
 .nbx-unified-search .nbx-search-button:hover,.nbx-main-action:hover{filter:brightness(1.05)}
 .nbx-hotel-card,.nbx-booking-main,.nbx-booking-summary,.nbx-description-block,.nbx-room-detail{border:1px solid var(--nat25-border);box-shadow:var(--nat25-shadow);border-radius:18px}
 .nbx-hotel-card{overflow:hidden;transition:box-shadow .16s ease,border-color .16s ease}
-.nbx-hotel-card:hover{box-shadow:0 16px 38px #123b5a17;border-color:#b7d4e5}
+.nbx-hotel-card:hover{box-shadow:0 16px 38px #18495417;border-color:#bbdae1}
 .nbx-hotel-info h3{line-height:1.25;overflow-wrap:anywhere}
 .nbx-hotel-info .nbx-description{line-height:1.65;overflow-wrap:anywhere}
 .nbx-hotel-price strong,.nbx-head-price strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -34,10 +34,10 @@ html{scroll-padding-top:95px}
 .nbx-main-gallery,.nbx-gallery-teasers,.nbx-room-preview{overflow:hidden}
 .nbx-room-card{min-width:0;align-items:center}
 .nbx-room-details{overflow-wrap:anywhere}
-.nbx-room-card.selected,.nbx-board-list>button.selected{box-shadow:0 0 0 2px #e6ad3230}
+.nbx-room-card.selected,.nbx-board-list>button.selected{box-shadow:0 0 0 2px #cd7b4b30}
 .nbx-booking-layout{align-items:start}
 .nbx-booking-summary{top:91px;align-self:start}
-.nbx-summary-total{background:linear-gradient(125deg,#e9f4fd,#f5faff);border:1px solid #d7e7f2}
+.nbx-summary-total{background:linear-gradient(125deg,#f9f6f3,#fcfbf9);border:1px solid #d9ecf0}
 .nbx-summary-total strong{font-size:clamp(22px,2.4vw,29px);line-height:1.25;overflow-wrap:anywhere}
 .nbx-stepper span{min-width:0;overflow-wrap:anywhere}
 .nbx-guest-row input,.nbx-guest-row select{min-width:0;max-width:100%}
@@ -45,7 +45,7 @@ html{scroll-padding-top:95px}
 .nat-slider{min-width:0}
 .nat-slider-frame{max-width:100%}
 .nat-slider-arrow,.nat-slider-arrow:hover,.nat-slider-arrow:focus-visible,.nbx-journey .nat-slider-arrow,.nbx-journey .nat-slider-arrow:hover,.nbx-journey .nat-slider-arrow:focus-visible{width:44px!important;height:44px!important;min-width:44px!important;transform:translateY(-50%)!important;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease!important;top:50%!important;padding:0!important;display:grid!important;place-items:center!important}
-.nat-slider-arrow:hover,.nbx-journey .nat-slider-arrow:hover{background:#e8f4fd!important;box-shadow:0 7px 22px #052d4960!important}
+.nat-slider-arrow:hover,.nbx-journey .nat-slider-arrow:hover{background:#f8f6f3!important;box-shadow:0 7px 22px #0b394360!important}
 .nat-slider-prev{left:12px!important}.nat-slider-next{right:12px!important}
 .nat-slider-dots{gap:8px;min-height:22px}
 .nat-slider-dots button{flex:0 0 auto;min-height:10px;transition:width .15s,background-color .15s}
@@ -88,7 +88,7 @@ html{scroll-padding-top:95px}
  .nbx-hero{min-height:205px;border-radius:14px}
  .nbx-hero-content{padding:25px 18px}
  .nbx-hero h1{font-size:clamp(23px,6.7vw,32px);line-height:1.18}
- .nbx-unified-search{border-radius:14px;box-shadow:0 6px 22px #09365215}
+ .nbx-unified-search{border-radius:14px;box-shadow:0 6px 22px #0f414c15}
  .nbx-unified-search .nbx-searchbox{padding:12px!important;border-radius:14px 14px 0 0}
  .nbx-unified-search .nbx-filters{padding:10px 12px 12px!important}
  .nbx-unified-search .nbx-filters label{flex:1 1 calc(50% - 9px);min-width:0}
@@ -127,8 +127,8 @@ html{scroll-padding-top:95px}
 /* V12.6 · Consultation des tarifs à la demande */
 .nat-rates-browser .nat-rates-selectors {margin:16px 0;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .nat-rates-browser .nat-rates-selectors select {width:100%;min-width:0}
-.nat-rates-browser .nat-rates-summary {display:inline-flex;white-space:nowrap;align-items:center;padding:7px 12px;border:1px solid #d6e5f1;border-radius:20px;background:#eff6fc;color:#173f68;font-size:.81rem;font-weight:650}
-.nat-rates-browser .nat-rates-empty {padding:26px 18px;text-align:center;border:1px dashed #b6cadd;border-radius:14px;background:#f7fafc;color:#42617b}
-.nat-rates-browser .nat-rates-selection {margin:4px 0 12px;color:#234862}
+.nat-rates-browser .nat-rates-summary {display:inline-flex;white-space:nowrap;align-items:center;padding:7px 12px;border:1px solid #d8ebef;border-radius:20px;background:#faf8f5;color:#1e5561;font-size:.81rem;font-weight:650}
+.nat-rates-browser .nat-rates-empty {padding:26px 18px;text-align:center;border:1px dashed #b9d4da;border-radius:14px;background:#fbfaf8;color:#476d76}
+.nat-rates-browser .nat-rates-selection {margin:4px 0 12px;color:#28535d}
 .nat-rates-browser td input {min-width:110px;max-width:180px}
 @media (max-width:700px){.nat-rates-browser .nat-rates-selectors {grid-template-columns:1fr}.nat-rates-browser .row-between {align-items:flex-start;gap:12px;flex-wrap:wrap}}

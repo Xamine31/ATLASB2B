@@ -43,16 +43,16 @@ Deno.serve(async(request)=>{
   const {data:invoice,error:invError}=await sb.from('natstay_booking_invoices').select('*').eq('booking_id',b.id).single();
   if(invError||!invoice)throw Error('Facture de réservation indisponible');
   const pdf=await PDFDocument.create();pdf.setTitle("NATSTAY - Voucher");pdf.setAuthor("NATSTAY");pdf.setCreator("NATSTAY");const page=pdf.addPage([595,842]);const font=await pdf.embedFont(StandardFonts.Helvetica);const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
-  page.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(0.03,0.17,0.33)});
+  page.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(0.055,0.259,0.306)});
   const embedLogo=async(address:string)=>{try{const r=await fetch(address);if(!r.ok)return null;const data=await r.arrayBuffer();const type=r.headers.get('content-type')||'';return type.includes('png')||address.endsWith('.png')?await pdf.embedPng(data):type.includes('jpeg')||address.endsWith('.jpg')?await pdf.embedJpg(data):null}catch{return null}};
   const company=agency?.logo_url_v11?await embedLogo(agency.logo_url_v11):null;
   if(company)page.drawImage(company,{x:40,y:764,width:135,height:54});
-  else page.drawText(clean(agency?.name||'AGENCE'),{x:40,y:784,font:bold,size:20,color:rgb(1,1,1)});
-  page.drawText('HOTEL BOOKING VOUCHER / BON DE RESERVATION',{x:41,y:762,font,size:11,color:rgb(.92,.8,.42)});
+  else page.drawText(clean(agency?.name||'AGENCE'),{x:40,y:784,font:bold,size:20,color:rgb(1.000,1.000,1.000)});
+  page.drawText('HOTEL BOOKING VOUCHER / BON DE RESERVATION',{x:41,y:762,font,size:11,color:rgb(0.851,0.624,0.490)});
   let y=699;const line=(label:string,value:unknown)=>{
-   const safe=clean(value);page.drawText(clean(label),{x:42,y,font,size:10,color:rgb(.37,.45,.52)});
+   const safe=clean(value);page.drawText(clean(label),{x:42,y,font,size:10,color:rgb(0.380,0.486,0.510)});
    const chunks=safe.match(/.{1,55}(?:\s|$)/g)||[safe];
-   for(const chunk of chunks.slice(0,2)){page.drawText(chunk.trim(),{x:205,y,font:bold,size:10,color:rgb(.06,.17,.29)});y-=15;}
+   for(const chunk of chunks.slice(0,2)){page.drawText(chunk.trim(),{x:205,y,font:bold,size:10,color:rgb(0.078,0.235,0.271)});y-=15;}
    y-=10;
   };
   line('Agency / Agence',agency?.name);line('Confirmation',b.confirmation_code_v11||('NAT-'+b.id.slice(0,8).toUpperCase()));
@@ -64,8 +64,8 @@ Deno.serve(async(request)=>{
   if(details?.contact_phone)line('Contact phone',details.contact_phone);
   // Bilingual contractual overview: never invent unverified extra charges.
   const termsPage=pdf.addPage([595,842]);
-  termsPage.drawRectangle({x:0,y:764,width:595,height:78,color:rgb(.03,.17,.33)});
-  termsPage.drawText('TERMS AND CONDITIONS / CONDITIONS DU SEJOUR',{x:42,y:795,font:bold,size:15,color:rgb(1,1,1)});
+  termsPage.drawRectangle({x:0,y:764,width:595,height:78,color:rgb(0.055,0.259,0.306)});
+  termsPage.drawText('TERMS AND CONDITIONS / CONDITIONS DU SEJOUR',{x:42,y:795,font:bold,size:15,color:rgb(1.000,1.000,1.000)});
   const cancellation=b.fare_type_v11==='nonrefundable'
    ?'Non-refundable rate / Tarif non remboursable. Supplier and statutory exceptions remain applicable.'
    :`Free cancellation up to ${b.price_snapshot?.refundable_cancel_hours??hotel?.refundable_cancel_hours_v12_3??48}h before check-in / Annulation sans frais jusqu a ${b.price_snapshot?.refundable_cancel_hours??hotel?.refundable_cancel_hours_v12_3??48}h avant arrivee.`;
@@ -77,25 +77,25 @@ Deno.serve(async(request)=>{
    'Early check-in and special requests are not guaranteed / Demandes speciales sous reserve.',
    'Changes and cancellations via the issuing agency / Modifications et annulations via l agence.',
    'Contractual supplier conditions take precedence / Les conditions confirmees du fournisseur prevalent.'];
-  let ty=720;for(const term of terms){const words=clean(term).split(/\s+/);let part='';for(const word of words){if((part+' '+word).length>90){termsPage.drawText(part,{x:42,y:ty,font,size:9,color:rgb(.15,.26,.38)});ty-=16;part=word}else part=part?part+' '+word:word}if(part){termsPage.drawText(part,{x:42,y:ty,font,size:9,color:rgb(.15,.26,.38)});ty-=25}}
-  termsPage.drawText('Booking processed via NATSTAY / Reservation effectuee via NATSTAY',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
-  page.drawText('Booking processed via NATSTAY / Reservation effectuee via NATSTAY',{x:42,y:40,font,size:9,color:rgb(.39,.43,.48)});
+  let ty=720;for(const term of terms){const words=clean(term).split(/\s+/);let part='';for(const word of words){if((part+' '+word).length>90){termsPage.drawText(part,{x:42,y:ty,font,size:9,color:rgb(0.169,0.325,0.361)});ty-=16;part=word}else part=part?part+' '+word:word}if(part){termsPage.drawText(part,{x:42,y:ty,font,size:9,color:rgb(0.169,0.325,0.361)});ty-=25}}
+  termsPage.drawText('Booking processed via NATSTAY / Reservation effectuee via NATSTAY',{x:42,y:40,font,size:9,color:rgb(0.380,0.467,0.486)});
+  page.drawText('Booking processed via NATSTAY / Reservation effectuee via NATSTAY',{x:42,y:40,font,size:9,color:rgb(0.380,0.467,0.486)});
   const bytes=await pdf.save();
   // A distinct invoice PDF, retaining the immutable invoice number and accounting snapshot.
   const invoicePdf=await PDFDocument.create();invoicePdf.setTitle("NATSTAY - Facture");invoicePdf.setAuthor("NATSTAY");invoicePdf.setCreator("NATSTAY");
   const invoicePage=invoicePdf.addPage([595,842]);
   const ifont=await invoicePdf.embedFont(StandardFonts.Helvetica);
   const ibold=await invoicePdf.embedFont(StandardFonts.HelveticaBold);
-  invoicePage.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(.03,.17,.33)});
-  invoicePage.drawText('NATSTAY - INVOICE / FACTURE',{x:40,y:791,font:ibold,size:20,color:rgb(1,1,1)});
-  invoicePage.drawText(clean(invoice.invoice_number),{x:40,y:764,font:ifont,size:13,color:rgb(.95,.76,.35)});
+  invoicePage.drawRectangle({x:0,y:744,width:595,height:98,color:rgb(0.055,0.259,0.306)});
+  invoicePage.drawText('NATSTAY - INVOICE / FACTURE',{x:40,y:791,font:ibold,size:20,color:rgb(1.000,1.000,1.000)});
+  invoicePage.drawText(clean(invoice.invoice_number),{x:40,y:764,font:ifont,size:13,color:rgb(0.867,0.592,0.431)});
   let iy=712;
   const iline=(label:string,value:unknown)=>{
    const txt=clean(value);
-   invoicePage.drawText(clean(label),{x:42,y:iy,font:ifont,size:10,color:rgb(.36,.43,.5)});
+   invoicePage.drawText(clean(label),{x:42,y:iy,font:ifont,size:10,color:rgb(0.373,0.467,0.490)});
    const chunks=txt.match(/.{1,55}(?:\s|$)/g)||[txt];
    for(const chunk of chunks.slice(0,3)){
-    invoicePage.drawText(chunk.trim(),{x:220,y:iy,font:ibold,size:10,color:rgb(.07,.17,.3)});
+    invoicePage.drawText(chunk.trim(),{x:220,y:iy,font:ibold,size:10,color:rgb(0.090,0.243,0.278)});
     iy-=15;
    }
    iy-=10;
@@ -120,7 +120,7 @@ Deno.serve(async(request)=>{
   iline('Subtotal / Total HT',eur(invoice.subtotal_eur));
   iline(`VAT / TVA (${invoice.vat_rate} %)`,eur(invoice.vat_amount_eur));
   iline('TOTAL (tax included) / TTC',eur(invoice.total_eur));
-  invoicePage.drawText('Invoice issued via NATSTAY. Keep this document for your records.',{x:42,y:46,font:ifont,size:9,color:rgb(.36,.43,.5)});
+  invoicePage.drawText('Invoice issued via NATSTAY. Keep this document for your records.',{x:42,y:46,font:ifont,size:9,color:rgb(0.373,0.467,0.490)});
   const invoiceBytes=await invoicePdf.save();
   const path=`${b.agency_id}/${b.id}.pdf`;
   const {error:storageError}=await sb.storage.from('natbeds-vouchers').upload(path,bytes,{contentType:'application/pdf',upsert:true});

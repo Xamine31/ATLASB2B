@@ -92,7 +92,7 @@ function printReport(jsPDF,d){
  const doc=new jsPDF('p','mm','a4');doc.setProperties({title:'NATSTAY - Rapport financier',author:'NATSTAY',creator:'NATSTAY'});const width=210,margin=15,content=180;
  let y=0;
  function header(continuation=false){
-  doc.setFillColor(7,27,57);doc.rect(0,0,width,42,'F');doc.setFillColor(231,183,93);doc.rect(0,41,width,1.3,'F');
+  doc.setFillColor(11,45,53);doc.rect(0,0,width,42,'F');doc.setFillColor(212,149,112);doc.rect(0,41,width,1.3,'F');
   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('NATSTAY',15,18);
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('B2B HOTEL & TRAVEL PLATFORM',15,26);
   doc.setFontSize(10);doc.text(continuation?'RAPPORT FINANCIER — SUITE':'RAPPORT FINANCIER',195,18,{align:'right'});
@@ -100,16 +100,16 @@ function printReport(jsPDF,d){
  }
  function pageIf(n=12){if(y+n>274){doc.addPage();header(true)}}
  function line(txt,sz=9,bold=false){
-  doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(38,59,80);
+  doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(42,70,76);
   const lines=doc.splitTextToSize(String(txt),content);pageIf(lines.length*5+4);doc.text(lines,margin,y);y+=lines.length*5+3;
  }
- function section(txt){pageIf(19);y+=4;doc.setFillColor(242,246,251);doc.roundedRect(14,y-6,182,11,2,2,'F');doc.setTextColor(11,47,83);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(txt,18,y+1);y+=14}
- function metric(label,val){pageIf(8);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(74,89,108);doc.text(label,margin+3,y);doc.setTextColor(20,54,87);doc.setFont('helvetica','bold');doc.text(String(val),195,y,{align:'right'});y+=8}
+ function section(txt){pageIf(19);y+=4;doc.setFillColor(250,248,246);doc.roundedRect(14,y-6,182,11,2,2,'F');doc.setTextColor(17,66,77);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(txt,18,y+1);y+=14}
+ function metric(label,val){pageIf(8);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(77,100,105);doc.text(label,margin+3,y);doc.setTextColor(26,71,81);doc.setFont('helvetica','bold');doc.text(String(val),195,y,{align:'right'});y+=8}
  function table(titles,rows,widths){
   const xStart=margin, xs=[xStart];for(const w of widths)xs.push(xs[xs.length-1]+w);
-  const printHeader=()=>{pageIf(11);doc.setFillColor(19,63,104);doc.rect(margin,y-6,content,10,'F');doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);titles.forEach((v,i)=>doc.text(String(v),xs[i]+2,y,{maxWidth:widths[i]-4}));y+=9};
+  const printHeader=()=>{pageIf(11);doc.setFillColor(26,84,97);doc.rect(margin,y-6,content,10,'F');doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);titles.forEach((v,i)=>doc.text(String(v),xs[i]+2,y,{maxWidth:widths[i]-4}));y+=9};
   printHeader();
-  for(const record of rows){const cells=record.map((c,i)=>doc.splitTextToSize(String(c??'—'),widths[i]-4));const height=Math.max(9,Math.max(...cells.map(a=>a.length))*4.2+3);if(y+height>274){doc.addPage();header(true);printHeader()};doc.setFillColor(246,249,252);doc.rect(margin,y-6,content,height,'F');doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(27,48,69);cells.forEach((lines,i)=>doc.text(lines,xs[i]+2,y));y+=height}
+  for(const record of rows){const cells=record.map((c,i)=>doc.splitTextToSize(String(c??'—'),widths[i]-4));const height=Math.max(9,Math.max(...cells.map(a=>a.length))*4.2+3);if(y+height>274){doc.addPage();header(true);printHeader()};doc.setFillColor(251,250,248);doc.rect(margin,y-6,content,height,'F');doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(31,59,65);cells.forEach((lines,i)=>doc.text(lines,xs[i]+2,y));y+=height}
   y+=4;
  }
  header();
@@ -178,7 +178,7 @@ function printReport(jsPDF,d){
  line('Chaque réservation est comptée une seule fois. Les tableaux par hôtel se basent sur la date de création du dossier.',8);
  line('Les montants des réservations confirmées ne comprennent pas les dossiers en attente ou refusés. Les montants financiers sont regroupés selon la date de leur écriture.',8);
  line('Les chiffres constituent un rapport opérationnel et ne remplacent ni une facture ni la comptabilité officielle.',8);
- const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(225,229,233);doc.line(15,283,195,283);doc.setFontSize(8);doc.setTextColor(110,123,136);doc.text('NATSTAY · Rapport confidentiel',15,290);doc.text(`${i} / ${n}`,195,290,{align:'right'})}
+ const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(232,229,226);doc.line(15,283,195,283);doc.setFontSize(8);doc.setTextColor(135,123,111);doc.text('NATSTAY · Rapport confidentiel',15,290);doc.text(`${i} / ${n}`,195,290,{align:'right'})}
  doc.save(`NATSTAY_rapport_${d.role}_${new Date().toISOString().slice(0,10)}.pdf`);
 }
 export default function FinanceReport({profile,fail}){

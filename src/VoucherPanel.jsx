@@ -20,10 +20,10 @@ export default function VoucherPanel({booking,profile,fail}){
   if(type==='invoice'&&!inv)throw Error('La facture ne peut pas être émise. Contactez l’administrateur.');
   const doc=new jsPDF('p','mm','a4');doc.setProperties({title:type==='invoice'?'NATSTAY - Facture':'NATSTAY - Voucher',author:'NATSTAY',creator:'NATSTAY'});
   const fmt=v=>String(v??'—');
-  const block=(heading,y)=>{doc.setFillColor(239,245,251);doc.roundedRect(14,y-5,182,10,2,2,'F');doc.setFont('helvetica','bold');doc.setTextColor(20,61,103);doc.setFontSize(10);doc.text(heading,18,y+1)};
-  const item=(label,val,y)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(85,104,121);doc.text(label,18,y);doc.setFont('helvetica','bold');doc.setTextColor(24,43,65);const lines=doc.splitTextToSize(fmt(val),119);doc.text(lines,76,y);return y+Math.max(7,lines.length*4.5+2)};
-  const pages=()=>{const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(224,233,240);doc.line(14,282,196,282);doc.setTextColor(95,112,131);doc.setFontSize(8);doc.text('Émis via NATSTAY / Issued through NATSTAY',15,289);doc.text(`${i} / ${n}`,182,289)}};
-  doc.setFillColor(8,41,79);doc.rect(0,0,210,48,'F');doc.setFillColor(230,173,54);doc.rect(0,47,210,1.3,'F');
+  const block=(heading,y)=>{doc.setFillColor(249,248,245);doc.roundedRect(14,y-5,182,10,2,2,'F');doc.setFont('helvetica','bold');doc.setTextColor(27,83,96);doc.setFontSize(10);doc.text(heading,18,y+1)};
+  const item=(label,val,y)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(88,112,118);doc.text(label,18,y);doc.setFont('helvetica','bold');doc.setTextColor(27,55,62);const lines=doc.splitTextToSize(fmt(val),119);doc.text(lines,76,y);return y+Math.max(7,lines.length*4.5+2)};
+  const pages=()=>{const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(225,236,239);doc.line(14,282,196,282);doc.setTextColor(98,122,128);doc.setFontSize(8);doc.text('Émis via NATSTAY / Issued through NATSTAY',15,289);doc.text(`${i} / ${n}`,182,289)}};
+  doc.setFillColor(14,62,73);doc.rect(0,0,210,48,'F');doc.setFillColor(205,125,79);doc.rect(0,47,210,1.3,'F');
   if(type==='voucher'){
    const logo=await imageData(agency.logo_url_v11);if(logo){doc.setFillColor(255,255,255);doc.roundedRect(13,9,54,30,3,3,'F');doc.addImage(logo,'PNG',16,11,48,26)}
    doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(16);doc.text(doc.splitTextToSize(agency.name||'Agence',115),logo?75:15,20);
@@ -37,7 +37,7 @@ export default function VoucherPanel({booking,profile,fail}){
    if(details.contact_phone)y=item('Téléphone',details.contact_phone,y);
    if(y>221){doc.addPage();y=24}block('CONDITIONS / TERMS',y);y+=14;
    const rules=[booking.fare_type_v11==='nonrefundable'?'Tarif non remboursable / Non-refundable tariff':`Annulation possible selon la politique de l'hôtel / Cancellation according to hotel policy`, 'Présenter ce voucher avec une pièce d’identité valide / Present voucher with valid identification','Les taxes locales et extras éventuels peuvent être réglés sur place / Local taxes and extras may be due','Les conditions du fournisseur confirmées au moment de la réservation prévalent / Confirmed supplier conditions apply'];
-   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(46,66,85);
+   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(49,76,82);
    for(const rule of rules){const lines=doc.splitTextToSize('• '+rule,176);if(y+lines.length*5>274){doc.addPage();y=25}doc.text(lines,18,y);y+=lines.length*5+4}
   }else{
    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('FACTURE / INVOICE',15,20);doc.setFontSize(10);doc.text(fmt(inv.invoice_number),15,32);
@@ -48,7 +48,7 @@ export default function VoucherPanel({booking,profile,fail}){
    if(y>225){doc.addPage();y=23}block('MONTANTS / AMOUNTS',y);y+=14;
    const money=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:inv.currency||'EUR'}).format(Number(n||0));
    y=item('Montant HT / Net',money(inv.subtotal_eur),y);y=item(`TVA / VAT (${inv.vat_rate} %)`,money(inv.vat_amount_eur),y);y=item('TOTAL TTC / TOTAL',money(inv.total_eur),y);
-   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(80,100,117);doc.text(doc.splitTextToSize('Facture établie sur les données enregistrées au moment de son émission. Toute rectification doit être traitée par un document comptable approprié.',176),18,Math.min(y+13,268));
+   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(83,108,114);doc.text(doc.splitTextToSize('Facture établie sur les données enregistrées au moment de son émission. Toute rectification doit être traitée par un document comptable approprié.',176),18,Math.min(y+13,268));
   }
   pages();doc.save(`${type==='invoice'?'NATSTAY_facture':'NATSTAY_voucher'}_${booking.id.slice(0,8)}.pdf`);
  }catch(ex){fail(ex)}finally{setLoading('')}};

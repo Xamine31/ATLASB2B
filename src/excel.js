@@ -76,7 +76,7 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  for(const r of rows)full.addRow([hotel,r.room_name,r.board,r.date_start,r.date_end,r.refundable_price??r.net_price??null,r.nonrefundable_price??null]);
  full.columns=[{width:32},{width:22},{width:14},{width:18},{width:18},{width:27},{width:30}];
  full.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
- full.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF082B55'}};
+ full.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF082E38'}};
  const review=wb.addWorksheet('Contrôle export');
  review.addRow(['NATSTAY · Contrôle de grille tarifaire']);
  review.addRow(['Hôtel',hotel]);review.addRow(['Année de départ',year]);
@@ -85,7 +85,7 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  review.addRow(['Important','La grille principale n’affiche que les tarifs dont les dates couvrent exactement une période du modèle. Toute autre période est conservée dans Historique des tarifs.']);
  review.columns=[{width:37},{width:105}];
  review.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
- review.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF173F68'}};
+ review.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF123E48'}};
  const buffer=await wb.xlsx.writeBuffer();const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  const a=document.createElement('a');a.href=url;a.download=`NATSTAY_tarifs_${hotel.replace(/[^a-z0-9]/gi,'_')}_${year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
