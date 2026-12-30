@@ -3,14 +3,6 @@ import {supabase} from './supabase';
 export function Travelers({adults,setAdults,children,setChildren,childAges,setChildAges,rooms}){
  return <div className="v13-travelers"><div className="formgrid"><label>Adultes<select value={adults} onChange={e=>setAdults(+e.target.value)}>{Array.from({length:21-rooms},(_,i)=>i+rooms).map(n=><option key={n}>{n}</option>)}</select></label><label>Enfants<select value={children} onChange={e=>{setChildren(+e.target.value);setChildAges(a=>a.slice(0,+e.target.value))}}>{[0,1,2,3].map(n=><option key={n}>{n}</option>)}</select></label></div>{Array.from({length:children},(_,i)=><label key={i}>Âge de l'enfant {i+1} à l'arrivée<select required value={childAges[i]??''} onChange={e=>setChildAges(old=>{const a=[...old];a[i]=e.target.value;return a})}><option value="">Choisir un âge</option>{Array.from({length:18},(_,a)=><option value={a} key={a}>{a} ans</option>)}</select></label>)}</div>
 }
-export function HotelMap({address,city,country}){
- const cityQuery=[city,country].filter(Boolean).join(', '),exact=[address,city,country].filter(Boolean).join(', ');
- const [useCity,setUseCity]=useState(false);
- const query=useCity||!address?cityQuery:exact;
- if(!query)return null;
- const key=import.meta.env.VITE_GOOGLE_MAPS_KEY;
- return <section className="v13-map"><h3>Localisation</h3>{key&&<iframe title="Carte Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={'https://www.google.com/maps/embed/v1/place?key='+encodeURIComponent(key)+'&q='+encodeURIComponent(query)} allowFullScreen/>}<p>{query}</p><a className="outline-btn" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query)} target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps</a>{address&&cityQuery&&<button type="button" className="outline-btn" onClick={()=>setUseCity(v=>!v)}>{useCity?'Afficher l’adresse':'Afficher la ville'}</button>}</section>
-}
 export function SalesTerms({profile,notify,fail}){
  const [row,setRow]=useState(null),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{supabase.from('natstay_terms_v13').select('body,updated_at').eq('id',1).single().then(({data,error})=>{if(error)fail(error);else{setRow(data);setDraft(data.body)}})},[]);

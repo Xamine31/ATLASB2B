@@ -1,4 +1,5 @@
-import {Travelers,HotelMap} from './V13Extras';
+import {Travelers} from './V13Extras';
+import {HotelMap} from './HotelMap';
 import {allocateGuests} from './v13';
 import SmartInput from './SmartInput';
 import {countryOptions,cityOptions,normalizeText} from './geoData';
@@ -25,6 +26,7 @@ export default function SearchJourney({route,navigate,notify,fail}){
  const [filtersExpanded,setFiltersExpanded]=useState(false);
  const [stayEditing,setStayEditing]=useState(false),[stayDraft,setStayDraft]=useState({checkin:'',checkout:''});
  const [creditStatus,setCreditStatus]=useState(null);
+ const [hotelDetails,setHotelDetails]=useState(null);
  const [hotelPolicy,setHotelPolicy]=useState({refundable_cancel_hours_v12_3:48,checkin_start_time:'14:00',checkin_end_time:'23:59',checkout_start_time:'07:00',checkout_end_time:'12:00',time_zone:'UTC'});
  const [lightbox,setLightbox]=useState('');
  const [catalogue,setCatalogue]=useState([]);
@@ -80,6 +82,13 @@ export default function SearchJourney({route,navigate,notify,fail}){
  const quoteError=quoteState?.key===quoteKey?quoteState.error:null;
  const selectionTotal=quote?Number(quote.total_eur):null;
  useEffect(()=>{if(!selected?.hotel_id)return;let alive=true;supabase.from('hotels').select('refundable_cancel_hours_v12_3,checkin_start_time,checkin_end_time,checkout_start_time,checkout_end_time,time_zone').eq('id',selected.hotel_id).single().then(({data,error})=>{if(alive&&!error&&data)setHotelPolicy(data)});return()=>{alive=false}},[selected?.hotel_id]);
+ useEffect(()=>{if(!selected?.hotel_id)return;let alive=true;const id=selected.hotel_id;setHotelDetails(null);(async()=>{
+  let result=await supabase.from('hotels').select('address,highlights,city,country,google_maps_embed_v13_1').eq('id',id).maybeSingle();
+  // Maintient la recherche de localisation même si la migration n'a pas encore été appliquée.
+  if(result.error)result=await supabase.from('hotels').select('address,highlights,city,country').eq('id',id).maybeSingle();
+  if(alive&&!result.error&&result.data)setHotelDetails({id,...result.data});
+ })();return()=>{alive=false}},[selected?.hotel_id]);
+ const hotelInfo=hotelDetails?.id===selected?.hotel_id?hotelDetails:null;
  const cancellationText=`Annulation sans frais jusqu’à ${hotelPolicy.refundable_cancel_hours_v12_3??48} h avant le début du check-in (${String(hotelPolicy.checkin_start_time||'14:00').slice(0,5)}, heure locale : ${hotelPolicy.time_zone||'UTC'}). Après ce délai, les frais applicables peuvent atteindre 100 % du séjour.`;
  useEffect(()=>{if(!selected)return;let alive=true;supabase.rpc('agency_credit_status_v12_2').then(({data,error})=>{if(alive&&!error)setCreditStatus(Array.isArray(data)?data[0]:data)});return()=>{alive=false}},[selected?.hotel_id]);
  const activePromos=promos.filter(p=>{
@@ -230,7 +239,7 @@ export default function SearchJourney({route,navigate,notify,fail}){
       <div className="nbx-main-gallery"><ImageCarousel images={[...new Set(hotelImages)].map(url=>({url}))} alt={selected.hotel_name} onOpen={setLightbox} showCount={false} emptyMessage="Les photos de cet établissement seront bientôt disponibles."/></div>
       <div className="nbx-gallery-teasers">{hotelImages.slice(1,3).map((src,i)=><button key={src} className="nbx-photo-tile" type="button" onClick={()=>setLightbox(src)}><img src={src} alt={`Photo complémentaire ${i+1}`}/></button>)}{hotelImages.length<2&&<div className="nbx-photo-placeholder"><Sparkles size={30}/> Votre prochain séjour</div>}</div>
     </section>
-    <section className="nbx-description-block"><div><h2>À propos de l'établissement</h2><p>{selected.description||'Explorez les catégories de chambres, les pensions et les conditions du séjour avant de réserver.'}</p><HotelDetailsV12 hotelId={selected.hotel_id}/></div><aside><span className="nbx-eyebrow">VOTRE SÉJOUR</span><div><CalendarDays size={17}/>{checkin} — {checkout}</div><button type="button" className="nbx-edit-stay" onClick={()=>{setStayDraft({checkin,checkout});setStayEditing(v=>!v)}}><CalendarDays size={16}/> Modifier les dates</button>{stayEditing&&<form className="nbx-edit-stay-form" onSubmit={applyStayDates}><label>Arrivée<input type="date" min={nextDate(0)} value={stayDraft.checkin} required onChange={e=>setStayDraft(v=>({...v,checkin:e.target.value}))}/></label><label>Départ<input type="date" min={stayDraft.checkin} value={stayDraft.checkout} required onChange={e=>setStayDraft(v=>({...v,checkout:e.target.value}))}/></label><button type="submit" disabled={busy} className="primary">Actualiser les tarifs</button></form>}<div><Users size={17}/>{rooms} chambre{rooms>1?'s':''} · {adults} adulte{adults>1?'s':''} · {children} enfant{children>1?'s':''}</div></aside></section>
+    <section className="nbx-description-block"><div><h2>À propos de l'établissement</h2><p>{selected.description||'Explorez les catégories de chambres, les pensions et les conditions du séjour avant de réserver.'}</p><HotelDetailsV131 info={hotelInfo}/></div><div className="v131-hotel-side"><aside className="v131-stay-card"><span className="nbx-eyebrow">VOTRE SÉJOUR</span><div><CalendarDays size={17}/>{checkin} — {checkout}</div><button type="button" className="nbx-edit-stay" onClick={()=>{setStayDraft({checkin,checkout});setStayEditing(v=>!v)}}><CalendarDays size={16}/> Modifier les dates</button>{stayEditing&&<form className="nbx-edit-stay-form" onSubmit={applyStayDates}><label>Arrivée<input type="date" min={nextDate(0)} value={stayDraft.checkin} required onChange={e=>setStayDraft(v=>({...v,checkin:e.target.value}))}/></label><label>Départ<input type="date" min={stayDraft.checkin} value={stayDraft.checkout} required onChange={e=>setStayDraft(v=>({...v,checkout:e.target.value}))}/></label><button type="submit" disabled={busy} className="primary">Actualiser les tarifs</button></form>}<div><Users size={17}/>{rooms} chambre{rooms>1?'s':''} · {adults} adulte{adults>1?'s':''} · {children} enfant{children>1?'s':''}</div></aside><HotelMap address={hotelInfo?.address} city={hotelInfo?.city||selected.city} country={hotelInfo?.country||selected.country} embedUrl={hotelInfo?.google_maps_embed_v13_1}/></div></section>
     {verifiedDates!==`${checkin}|${checkout}`&&<div className="alert info">Vos critères ont changé : relancez la recherche pour actualiser les offres.</div>}
     {roomDetail?<section className="nbx-room-detail"><button type="button" className="nbx-back" onClick={closeRoom}><ArrowLeft size={17}/> Toutes les chambres</button><h2>{selectedRoomInfo?.display_name||roomDetail}</h2><p>{selectedRoomInfo?.description||'Découvrez les équipements de cette catégorie de chambre.'}</p><ImageCarousel images={[...new Set(roomImages)].map(url=>({url}))} alt={selectedRoomInfo?.display_name||roomDetail} onOpen={setLightbox} showCount={false}/><p>Capacité : {selectedRoomInfo?.capacity||2} voyageurs</p></section>:<>
     <section className="nbx-reservation-section"><div className="nbx-section-header"><span className="nbx-eyebrow">RÉSERVER VOTRE SÉJOUR</span><h2>Choisissez votre chambre et votre tarif</h2><p>Des options lisibles, des conditions claires et un récapitulatif avant confirmation.</p></div>
@@ -255,8 +264,7 @@ export default function SearchJourney({route,navigate,notify,fail}){
  </div>;
 }
 
-function HotelDetailsV12({hotelId}){
- const [info,setInfo]=useState(null);
- useEffect(()=>{let mounted=true;supabase.from('hotels').select('address,highlights,city,country').eq('id',hotelId).maybeSingle().then(({data,error})=>{if(mounted&&!error)setInfo(data)});return()=>{mounted=false}},[hotelId]);
- if(!info)return null;return <section className="nat-hotel-highlights">{info.address&&<p><MapPin size={16}/> {info.address}</p>}<HotelMap address={info.address} city={info.city} country={info.country}/>{info.highlights?.length>0&&<><strong>Points forts</strong><div className="nat-feature-list">{info.highlights.map(h=><span className="nat-feature-chip" key={h}><CheckCircle2 size={15}/>{h}</span>)}</div></>}</section>;
+function HotelDetailsV131({info}){
+ if(!info)return null;
+ return <section className="nat-hotel-highlights">{info.address&&<p><MapPin size={16}/> {info.address}</p>}{info.highlights?.length>0&&<><strong>Points forts</strong><div className="nat-feature-list">{info.highlights.map(h=><span className="nat-feature-chip" key={h}><CheckCircle2 size={15}/>{h}</span>)}</div></>}</section>;
 }

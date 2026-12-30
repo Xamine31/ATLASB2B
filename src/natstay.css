@@ -398,5 +398,38 @@ html,body{background:var(--rivage-ivory);color:var(--rivage-ink)}
 }
 
 /* V13 */
-.v13-travelers{display:flex;flex-wrap:wrap;gap:12px;align-items:end;grid-column:1/-1;width:100%}.v13-travelers .formgrid{display:flex;gap:12px}.v13-travelers label{min-width:100px;flex:1}.v13-map{margin-top:16px;display:grid;gap:10px}.v13-map iframe{width:100%;height:280px;border:0;border-radius:12px}.v13-promo-rules{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:12px;background:var(--surface,#f6f2ec);border-radius:8px}.v13-promo-rules small{grid-column:1/-1}.v13-currency{color:inherit;margin:8px 0}.v13-currency select{width:100%}
-@media(max-width:600px){.v13-travelers,.v13-travelers .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.v13-travelers .formgrid{grid-column:1/-1}.v13-travelers label{min-width:0}.v13-map iframe{height:220px}}
+.v13-travelers{display:flex;flex-wrap:wrap;gap:12px;align-items:end;grid-column:1/-1;width:100%}.v13-travelers .formgrid{display:flex;gap:12px}.v13-travelers label{min-width:100px;flex:1}.v13-promo-rules{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:12px;background:var(--surface,#f6f2ec);border-radius:8px}.v13-promo-rules small{grid-column:1/-1}.v13-currency{color:inherit;margin:8px 0}.v13-currency select{width:100%}
+@media(max-width:600px){.v13-travelers,.v13-travelers .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.v13-travelers .formgrid{grid-column:1/-1}.v13-travelers label{min-width:0}}
+
+/* V13.1 — fiche établissement : carte sous le séjour, indépendamment du texte. */
+.nbx-description-block{align-items:start;grid-template-columns:minmax(0,1fr) minmax(270px,320px)}
+.nbx-description-block>div{min-width:0;overflow-wrap:anywhere}
+.v131-hotel-side{display:grid;min-width:0;gap:14px;align-content:start}
+.nbx-description-block .v131-stay-card{min-width:0;align-content:start}
+.v131-map-card{min-width:0;display:grid;gap:11px;padding:15px;background:#faf8f5;border:1px solid #dfe5e2;border-radius:13px;overflow:hidden}
+.v131-map-card h3,.v131-editor-heading{display:flex;align-items:center;gap:8px;color:#0b343c;margin:0;font-size:16px;font-weight:750;line-height:1.35}
+.v131-map-card h3 svg,.v131-editor-heading svg,.v131-map-link svg,.v131-editor-actions svg{flex-shrink:0}
+.v131-map-card iframe,.v131-editor-frame{display:block;width:100%;border:0;border-radius:9px;background:#e8eeed;aspect-ratio:1/1;min-height:180px}
+.v131-map-fallback{display:grid;place-items:center;gap:8px;min-height:110px;padding:15px;text-align:center;background:#e9efed;border-radius:9px;color:#25535b}
+.v131-map-fallback p,.v131-map-address{font-size:13px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.v131-map-address{color:#345158}
+.v131-map-card .v131-map-link{width:100%;min-width:0;display:flex;justify-content:center;align-items:center;gap:7px;white-space:normal;text-align:center;line-height:1.3}
+.v131-map-city{font-size:12px;color:#145e69;display:flex;gap:6px;align-items:center;justify-content:center;min-height:30px;text-decoration:underline;text-underline-offset:2px}
+.v131-map-editor{min-width:0;display:grid;gap:11px;padding:16px;border:1px solid #d7e1df;border-radius:12px;background:#faf8f5}
+.v131-editor-heading h3{margin:0;font-size:17px}
+.v131-map-editor>p{margin:0;line-height:1.5;font-size:13px}
+.v131-map-editor textarea{width:100%;resize:vertical;min-height:84px;overflow-wrap:anywhere;font-size:13px}
+.v131-map-invalid{color:#9e3030}
+.v131-editor-actions{display:flex;flex-wrap:wrap;gap:9px;min-width:0}
+.v131-editor-actions>*{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal;text-align:center}
+.v131-editor-frame{aspect-ratio:16/9;min-height:220px;max-height:380px}
+@media(min-width:1025px) and (max-width:1220px){.nbx-description-block{grid-template-columns:minmax(0,1fr) minmax(250px,290px);gap:18px}}
+@media(max-width:1024px){.nbx-description-block{grid-template-columns:minmax(0,1fr)}.v131-map-card iframe{aspect-ratio:16/9;max-height:340px}}
+@media(max-width:650px){.v131-map-card,.v131-map-editor{padding:12px}.v131-map-card iframe,.v131-editor-frame{aspect-ratio:4/3;min-height:180px;max-height:280px}.v131-editor-actions>*{flex:1 1 100%;min-height:42px}.v131-map-link,.v131-map-city{min-height:42px}.v131-map-card h3{font-size:15px}.v131-map-card .v131-map-link{padding:9px}}
+/* V13.1 — homogénéité des contrôles V13 sur petits écrans. */
+.v13-travelers .formgrid,.v13-travelers label,.v13-promo-rules label{min-width:0;max-width:100%}
+.v13-travelers select,.v13-promo-rules select,.v13-promo-rules input{min-width:0;width:100%;max-width:100%}
+.v13-currency{min-width:0;display:grid;gap:4px;padding-block:4px}
+.v13-currency small{display:block;color:inherit;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.v131-map-card a:focus-visible,.v131-map-editor button:focus-visible,.v131-map-editor a:focus-visible{outline:2px solid #a86842;outline-offset:3px}
+@media(max-width:650px){.v131-map-editor textarea{font-size:16px}.v13-promo-rules{grid-template-columns:minmax(0,1fr)}.v13-travelers select{min-height:44px;font-size:16px}.v13-promo-rules input,.v13-promo-rules select{font-size:16px;min-height:44px}}

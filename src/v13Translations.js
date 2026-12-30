@@ -1,4 +1,18 @@
 const entries=[
+['Localisation de l’établissement','Property location','موقع المنشأة'],
+['Localisation Google Maps','Google Maps location','موقع خرائط Google'],
+['Code HTML ou URL d’intégration','Embed HTML or URL','رمز HTML أو رابط التضمين'],
+['Facultatif : dans Google Maps, choisissez Partager, Intégrer une carte, puis Copier le contenu HTML. Collez le code ci-dessous. Aucune clé API nécessaire.','Optional: in Google Maps, choose Share, Embed a map, then Copy HTML. Paste the code below. No API key required.','اختياري: في خرائط Google اختر مشاركة ثم تضمين خريطة ثم نسخ HTML. الصق الرمز أدناه. لا يلزم مفتاح API.'],
+['Code non reconnu : utilisez la fonction Intégrer une carte de Google Maps.','Unrecognized code: use Embed a map in Google Maps.','رمز غير معروف: استخدم خيار تضمين خريطة في خرائط Google.'],
+['Carte valide. Enregistrez l’établissement pour la publier.','Valid map. Save the property to publish it.','خريطة صالحة. احفظ المنشأة لنشرها.'],
+['Sans carte enregistrée, les agences pourront rechercher l’adresse ou la ville dans Google Maps.','Without a saved map, agencies can search the address or city in Google Maps.','بدون خريطة محفوظة يمكن للوكالات البحث عن العنوان أو المدينة في خرائط Google.'],
+['Ouvrir Google Maps','Open Google Maps','فتح خرائط Google'],
+['Prévisualiser la carte','Preview map','معاينة الخريطة'],
+['Masquer l’aperçu','Hide preview','إخفاء المعاينة'],
+['Retirer la carte','Remove map','إزالة الخريطة'],
+['Consultez la localisation dans Google Maps.','View the location in Google Maps.','اطّلع على الموقع في خرائط Google.'],
+['Rechercher la ville','Search the city','البحث عن المدينة'],
+
 ['Conditions de vente','Terms of sale','شروط البيع'],
 ['Devise','Currency','العملة'],
 ['Taux indicatifs','Indicative rates','أسعار صرف إرشادية'],

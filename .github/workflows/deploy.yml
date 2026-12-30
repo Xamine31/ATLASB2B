@@ -1,4 +1,4 @@
-name: Deploy NATSTAY V13.0 to GitHub Pages
+name: Deploy NATSTAY V13.1 to GitHub Pages
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           case "$VITE_SUPABASE_URL" in https://*) ;; *) echo "::error::VITE_SUPABASE_URL doit commencer par https://"; exit 1 ;; esac
           echo "Variables publiques detectees (valeurs masquees)."
       - name: Validate platform structure
-        run: npm run check:v10-1 && npm run check:v11 && npm run check:v12 && npm run check:v12-1 && npm run check:v12-8 && npm run check:v12-9 && npm run check:v12-9-3 && npm run check:v12-9-4 && npm run check:v12-9-5 && npm run check:v12-9-6 && npm run check:v12-9-7 && npm run check:v12-9-8 && npm run check:v12-9-9 && npm run check:v12-9-10 && npm run check:v13
+        run: npm run check:v10-1 && npm run check:v11 && npm run check:v12 && npm run check:v12-1 && npm run check:v12-8 && npm run check:v12-9 && npm run check:v12-9-3 && npm run check:v12-9-4 && npm run check:v12-9-5 && npm run check:v12-9-6 && npm run check:v12-9-7 && npm run check:v12-9-8 && npm run check:v12-9-9 && npm run check:v12-9-10 && npm run check:v13 && npm run check:v13-1
       - name: Build
         run: npm run build
         env:
@@ -47,7 +47,6 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_SUPPORT_WHATSAPP: ${{ vars.VITE_SUPPORT_WHATSAPP }}
-          VITE_GOOGLE_MAPS_KEY: ${{ vars.VITE_GOOGLE_MAPS_KEY }}
       - name: Validate built files and paths
         run: npm run check:dist
         env:

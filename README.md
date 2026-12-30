@@ -7,3 +7,6 @@ Les fonctions, migrations et modèles Excel des versions précédentes sont cons
 
 ## V13.0
 Voir INSTALLATION_V13_0.md et supabase/migration_v13_0.sql.
+
+## V13.1
+Version courante : voir INSTALLATION_V13_1.md, supabase/migration_v13_1_google_maps.sql et AUDIT_GRAPHIQUE_V13_1.md.

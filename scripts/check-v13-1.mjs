@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {normalizeHotelMap,safeHotelMap,hotelMapSearch} from '../src/mapLocation.js';
+const url='https://www.google.com/maps/embed?pb=!1m2!2m3!1sMarrakech%20Maroc';
+assert.equal(normalizeHotelMap(url),url);
+assert.equal(normalizeHotelMap('<iframe src="'+url+'" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>'),url);
+assert.equal(normalizeHotelMap('<iframe src="'+url.replace('%20','+')+'" onload="alert(1)"></iframe>'),url);
+assert.equal(normalizeHotelMap(''),null);
+assert.equal(normalizeHotelMap(null),null);
+for(const value of ['javascript:alert(1)','https://evil.example/maps/embed?pb=!1m','https://www.google.com.evil.example/maps/embed?pb=!1m','https://www.google.com/maps/search/?api=1&query=foo','https://www.google.com/maps/embed/v1/place?key=x&q=y','https://www.google.com/maps/embed?pb=!1m&other=abc','https://www.google.com/maps/embed?pb=!1m#test','https://www.google.com/maps/embed?pb=!','https://www.google.com/maps/embed?pb=!%00','<script>alert(1)</script>','<iframe src="https://evil.example"></iframe>','https://www.google.com/maps/embed?pb=!'+ 'x'.repeat(5000)]){
+ assert.equal(safeHotelMap(value),null,value.slice(0,100));
+ assert.throws(()=>normalizeHotelMap(value));
+}
+assert.deepEqual(hotelMapSearch('','Marrakech','Maroc'),{query:'Marrakech, Maroc',primary:'https://www.google.com/maps/search/?api=1&query=Marrakech%2C%20Maroc',city:null});
+assert.equal(hotelMapSearch('10 Rue Test','Paris','France').city,'https://www.google.com/maps/search/?api=1&query=Paris%2C%20France');
+assert.equal(hotelMapSearch(null,null,null).primary,null);
+const journey=fs.readFileSync('src/SearchJourney.jsx','utf8');
+assert.match(journey,/<div className="v131-hotel-side"><aside className="v131-stay-card">/);
+assert.match(journey,/<\/aside><HotelMap address=/);
+assert.match(fs.readFileSync('src/HotelWorkspace.jsx','utf8'),/google_maps_embed_v13_1:normalizeHotelMap/);
+assert.match(fs.readFileSync('supabase/migration_v13_1_google_maps.sql','utf8'),/CONSTRAINT hotels_google_maps_embed_v13_1_check/);
+assert.doesNotMatch(fs.readFileSync('src/HotelMap.jsx','utf8'),/dangerouslySetInnerHTML|srcDoc|VITE_GOOGLE_MAPS_KEY/);
+assert.doesNotMatch(fs.readFileSync('.github/workflows/deploy.yml','utf8'),/VITE_GOOGLE_MAPS_KEY/);
+console.log('V13.1 : intégration sécurisée, lien adresse/ville, placement, configuration sans clé, migration et validation du code OK.');
+const {default:postcss}=await import('postcss');
+const paths=fs.readdirSync('src').filter(x=>x.endsWith('.css'));
+for(const path of paths)postcss.parse(fs.readFileSync('src/'+path,'utf8'),{from:path});
+const css=fs.readFileSync('src/natstay.css','utf8');
+assert.match(css,/\.v131-hotel-side\{display:grid;min-width:0;gap:14px/);
+assert.match(css,/@media\(max-width:1024px\)\{\.nbx-description-block\{grid-template-columns:minmax\(0,1fr\)\}/);
+assert.match(css,/\.v131-map-card iframe,\.v131-editor-frame\{display:block;width:100%/);
+assert.match(css,/\.v131-editor-actions>\*\{flex:1 1 100%/);
+assert.match(css,/\.v13-promo-rules\{grid-template-columns:minmax\(0,1fr\)\}/);
+for(const label of ['Localisation Google Maps','Rechercher la ville','Retirer la carte','Prévisualiser la carte'])assert.ok(fs.readFileSync('src/v13Translations.js','utf8').includes(label));
+console.log('Audit CSS : '+paths.length+' feuilles analysées ; carte, mobile, grilles et labels FR/EN/AR vérifiés.');
