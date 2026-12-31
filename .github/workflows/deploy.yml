@@ -42,7 +42,7 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: 'true'
-          GITHUB_PAGES_CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN }}
+          GITHUB_PAGES_CUSTOM_DOMAIN: 'natstay.com'
           GITHUB_REPOSITORY: ${{ github.repository }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
@@ -51,8 +51,20 @@ jobs:
         run: npm run check:dist
         env:
           GITHUB_PAGES: 'true'
-          GITHUB_PAGES_CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN }}
+          GITHUB_PAGES_CUSTOM_DOMAIN: 'natstay.com'
           GITHUB_REPOSITORY: ${{ github.repository }}
+      - name: Verify custom domain asset paths
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, existsSync } from 'node:fs';
+          const html = readFileSync('dist/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
+          if (!scripts.length || scripts.some(p => !p.startsWith('/assets/') || !existsSync('dist' + p))) {
+            throw new Error('Domaine natstay.com : les scripts doivent exister sous /assets/. Scripts: ' + scripts.join(', '));
+          }
+          if (html.includes('/ATLASB2B/assets/')) throw new Error('Ancien chemin GitHub Pages detecte');
+          console.log('OK: natstay.com - scripts publiables : ' + scripts.join(', '));
+          JS
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload compiled dist (not repository sources)
