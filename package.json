@@ -1,7 +1,7 @@
 {
-  "name": "natstay-premium-v13-1",
+  "name": "natstay-premium-v13-2",
   "private": true,
-  "version": "13.1.0",
+  "version": "13.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -36,7 +36,8 @@
     "check:v12-9-9": "node scripts/check-v12-9-9.mjs",
     "check:v12-9-10": "node scripts/check-v12-9-10.mjs",
     "check:v13": "node scripts/check-v13.mjs",
-    "check:v13-1": "node scripts/check-v13-1.mjs && node scripts/check-v13-1-render.mjs"
+    "check:v13-1": "node scripts/check-v13-1.mjs && node scripts/check-v13-1-render.mjs",
+    "check:v13-2": "node scripts/check-v13-2.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",

@@ -7,7 +7,7 @@ assert.equal(normalizeHotelMap('<iframe src="'+url+'" width="600" height="450" s
 assert.equal(normalizeHotelMap('<iframe src="'+url.replace('%20','+')+'" onload="alert(1)"></iframe>'),url);
 assert.equal(normalizeHotelMap(''),null);
 assert.equal(normalizeHotelMap(null),null);
-for(const value of ['javascript:alert(1)','https://evil.example/maps/embed?pb=!1m','https://www.google.com.evil.example/maps/embed?pb=!1m','https://www.google.com/maps/search/?api=1&query=foo','https://www.google.com/maps/embed/v1/place?key=x&q=y','https://www.google.com/maps/embed?pb=!1m&other=abc','https://www.google.com/maps/embed?pb=!1m#test','https://www.google.com/maps/embed?pb=!','https://www.google.com/maps/embed?pb=!%00','<script>alert(1)</script>','<iframe src="https://evil.example"></iframe>','https://www.google.com/maps/embed?pb=!'+ 'x'.repeat(5000)]){
+for(const value of ['javascript:alert(1)','https://evil.example/maps/embed?pb=!1m','https://www.google.com.evil.example/maps/embed?pb=!1m','https://www.google.com/maps/embed/v1/place?key=x&q=y','https://www.google.com/maps/embed?pb=!1m&other=abc','https://www.google.com/maps/embed?pb=!1m#test','https://www.google.com/maps/embed?pb=!','https://www.google.com/maps/embed?pb=!%00','<script>alert(1)</script>','<iframe src="https://evil.example"></iframe>','https://www.google.com/maps/embed?pb=!'+ 'x'.repeat(5000)]){
  assert.equal(safeHotelMap(value),null,value.slice(0,100));
  assert.throws(()=>normalizeHotelMap(value));
 }

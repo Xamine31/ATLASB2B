@@ -1,0 +1,8 @@
+.v132-recovery{min-height:100dvh;display:grid;place-items:center;padding:1rem}
+.v132-recovery .login{width:min(100%,480px);display:grid;gap:14px}
+.v132-supplements{margin:12px 0}.v132-supp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.v132-supp-grid form{display:grid;gap:8px;align-content:end}.v132-supp-grid input{width:100%;min-width:0}
+.v132-preview .nbx-hero{min-height:130px;padding:24px;color:#fff;background:#082e38;border-radius:16px}
+.v132-preview .formgrid{padding:20px}.v132-offer-card{display:flex;gap:20px;align-items:center;padding:16px}.v132-offer-card img{width:min(35%,300px);aspect-ratio:16/10;object-fit:cover;border-radius:12px}
+.v132-price-breakdown{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.v132-price-breakdown dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.v132-offer-card{display:block}.v132-offer-card img{width:100%}.v132-preview .formgrid{padding:14px}.v132-recovery .login{padding:16px}.v132-supp-grid{grid-template-columns:1fr}}

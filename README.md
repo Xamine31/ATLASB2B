@@ -1,3 +1,7 @@
+# NATSTAY V13.2
+
+Mise à jour : lire INSTALLATION_V13_2.md puis GUIDE_MAILS_AUTOMATIQUES_V13_2.md. Migration SQL V13.2 et audit dans supabase/.
+
 # NATSTAY Premium V12.9.10 — Rivage
 Correction ciblée de V12.9.9 : catégories de chambres, catégorie et type d'établissement dans la recherche principale.
 - INSTALLATION_V12_9_10.md

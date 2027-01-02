@@ -6,3 +6,12 @@ verify_jwt = false
 
 [functions.create-agency-collaborator-v12-2]
 verify_jwt = true
+
+[functions.send-notifications-v12]
+verify_jwt = false
+
+[functions.retry-notifications-v13-2]
+verify_jwt = false
+
+[functions.resolve-map-v13-2]
+verify_jwt = true

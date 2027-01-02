@@ -1,5 +1,5 @@
 [build]
-  command = "node scripts/check-host-env.mjs && npm run check:v12-9-5 && npm run build && npm run check:dist"
+  command = "node scripts/check-host-env.mjs && npm run check:v12-9-5 && npm run check:v13-2 && npm run build && npm run check:dist"
   publish = "dist"
 
 [build.environment]

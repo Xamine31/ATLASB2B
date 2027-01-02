@@ -1,3 +1,4 @@
+import {brandEmail,escapeHtml} from '../_shared/brand.ts';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {PDFDocument,StandardFonts,rgb} from 'https://esm.sh/pdf-lib@1.17.1';
 const url=Deno.env.get('SUPABASE_URL')||'';
@@ -12,31 +13,31 @@ Deno.serve(async(request)=>{
  // La fonction ne peut être appelée que par un webhook Supabase avec son secret propre.
  if(!expected||request.headers.get('x-natbeds-webhook-token')!==expected)return response({error:'Accès interdit'},403);
  if(!resend||!sender||!url||!key)return response({error:'Service email non configuré'},503);
- let payload: any={};
+ let payload: any={};let ownsClaim=false;
  try{
   payload=await request.json();const bookingId=payload.record?.booking_id||payload.booking_id;
   if(!bookingId)return response({error:'Réservation manquante'},400);
   const sb=createClient(url,key);
   const {data:claimed,error:claimError}=await sb.rpc('claim_voucher_v11',{p_booking:bookingId});
   if(claimError)throw claimError;
-  if(!claimed)return response({ok:true,already_processed:true});
+  if(!claimed)return response({ok:true,already_processed:true});ownsClaim=true;
   const {data:b,error:bookingError}=await sb.from('booking_requests').select('id,status,agency_id,hotel_id,guest_name,checkin,checkout,room_name,board,room_count,confirmation_code_v11,fare_type_v11,price_snapshot').eq('id',bookingId).single();
-  if(bookingError||b?.status!=='confirmed')return response({error:'Réservation non confirmée'},409);
+  if(bookingError||b?.status!=='confirmed')throw Error('Réservation non confirmée');
   const [{data:agency},{data:hotel},{data:owners}]=await Promise.all([
    sb.from('agencies').select('name,logo_url_v11').eq('id',b.agency_id).single(),
    sb.from('hotels').select('name,address,city,country,checkin_start_time,checkin_end_time,checkout_start_time,checkout_end_time,time_zone,refundable_cancel_hours_v12_3').eq('id',b.hotel_id).single(),
-   sb.from('profiles').select('email,avatar_url,display_name').eq('agency_id',b.agency_id).eq('agency_member_role_v11','manager').limit(1)
+   sb.from('profiles').select('email,avatar_url,display_name,preferred_language').eq('agency_id',b.agency_id).eq('agency_member_role_v11','manager').limit(1)
   ]);
   const {data:details}=await sb.from('booking_guest_details_v8').select('guests,nationality,contact_email,contact_phone').eq('booking_id',b.id).maybeSingle();
   const email=owners?.[0]?.email||details?.contact_email;
   if(!email)throw Error('Adresse email de l’agence absente');
   const {data:hotelOwner}=await sb.from('hotels').select('dmc_id').eq('id',b.hotel_id).single();
   const [{data:admins},{data:partners}]=await Promise.all([
-   sb.from('profiles').select('email').eq('role','admin'),
-   hotelOwner?.dmc_id?sb.from('profiles').select('email').eq('dmc_id',hotelOwner.dmc_id).eq('role','dmc'):Promise.resolve({data:[]})
+   sb.from('profiles').select('email,preferred_language').eq('role','admin'),
+   hotelOwner?.dmc_id?sb.from('profiles').select('email,preferred_language').eq('dmc_id',hotelOwner.dmc_id).eq('role','dmc'):Promise.resolve({data:[]})
   ]);
   // All three authorized parties are informed: agency, owning partner and administrators.
-  const recipients=[...new Set([email,details?.contact_email,...(partners||[]).map((x:any)=>x.email),...(admins||[]).map((x:any)=>x.email)].filter(Boolean))] as string[];
+  const recipients=[...new Set([email,...(partners||[]).map((x:any)=>x.email),...(admins||[]).map((x:any)=>x.email)].filter(Boolean))] as string[];
   // A numbered invoice is prepared only after legal issuer and VAT settings are configured.
   const {error:issueError}=await sb.rpc('natstay_ensure_invoice',{p_booking:b.id});
   if(issueError)throw Error('Facturation NATSTAY : '+issueError.message);
@@ -136,14 +137,18 @@ Deno.serve(async(request)=>{
   // Separate sends protect other recipients' email addresses.
   for(const recipient of recipients){
    const idempotency=`natstay-v128-${b.id}-${recipient.replace(/[^a-z0-9]/gi,'_')}`.slice(0,200);
-   const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${resend}`,'Content-Type':'application/json','Idempotency-Key':idempotency},body:JSON.stringify({from:sender,to:[recipient],subject:`NATSTAY - Réservation confirmée ${b.confirmation_code_v11||b.id.slice(0,8)}`,html:`<p>La réservation à ${clean(hotel?.name)} est confirmée. Votre voucher et votre facture sont en pièces jointes.</p><p>Booking confirmed at ${clean(hotel?.name)}. Your voucher and invoice are attached.</p>`,attachments})});
+   const person=[...(owners||[]),...(admins||[]),...(partners||[])].find((x:any)=>x.email===recipient);
+   const lang=['fr','en','ar'].includes(person?.preferred_language)?person.preferred_language:'fr';
+   const entitled=recipient===email||(admins||[]).some((x:any)=>x.email===recipient);
+   const label=lang==='ar'?'تم تأكيد الحجز':lang==='en'?'Booking confirmed':'Réservation confirmée';
+   const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${resend}`,'Content-Type':'application/json','Idempotency-Key':idempotency},body:JSON.stringify({from:sender,to:[recipient],subject:`NATSTAY · ${label} ${b.confirmation_code_v11||b.id.slice(0,8)}`,html:brandEmail('<h2>'+label+'</h2><p>'+escapeHtml(hotel?.name)+'</p>',lang),attachments:entitled?attachments:[attachments[0]]})});
    if(!mail.ok)throw Error(`Service mail : ${mail.status}`);
   }
   await sb.from('voucher_outbox_v11').update({status:'sent',delivered_at:new Date().toISOString(),last_error:null}).eq('booking_id',b.id);
   return response({ok:true});
  }catch(error){
   const id=payload.record?.booking_id||payload.booking_id;
-  if(id){const sb=createClient(url,key);await sb.from('voucher_outbox_v11').update({status:'failed',last_error:String(error).slice(0,400)}).eq('booking_id',id)}
+  if(id&&ownsClaim){const sb=createClient(url,key);await sb.from('voucher_outbox_v11').update({status:'failed',last_error:String(error).slice(0,400)}).eq('booking_id',id)}
   return response({error:error instanceof Error?error.message:'Échec du voucher'},500);
  }
 });

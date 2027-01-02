@@ -29,6 +29,7 @@ export function extendV13Grid(wb,inventory=false){
  return wb;
 }
 export async function downloadV13Template(inventory=false){
+ if(!inventory)return downloadBaseRatesV132();
  const file=inventory?'NATSTAY_disponibilites_V12.xlsx':'modele_tarifs_natstay.xlsx';
  const response=await fetch(import.meta.env.BASE_URL+file);if(!response.ok)throw Error('Modèle introuvable');
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await response.arrayBuffer());extendV13Grid(wb,inventory);
@@ -42,7 +43,7 @@ function dateRange(label,year){const m=label.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s
 function percent(s){if(s===null||s===undefined||s==='')return null;const normalized=String(s).trim().replace(/\s/g,'').replace(',','.');if(!normalized.endsWith('%'))throw Error(`Réduction invalide « ${s} » : utiliser -10%`);const n=Number(normalized.slice(0,-1));if(!Number.isFinite(n)||n>0||n< -100)throw Error('La réduction doit être entre -100% et 0%');return Math.abs(n)}
 export async function parseNatstay(file,year){
  if(!Number.isInteger(Number(year))||year<2020||year>2100)throw Error('Année de saison invalide');
- const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const ws=wb.worksheets[0];
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const base=wb.getWorksheet('Tarifs RO');if(base)return parseBaseRatesV132(base);const ws=wb.worksheets[0];
  if(!ws||cellText(ws.getCell(3,1)).toUpperCase()!=='ROOM TYPE')throw Error('Modèle NATSTAY non reconnu : A3 doit contenir ROOM TYPE');
  const periods=[];for(let p=0;p<6;p++){const c=2+p*5;const dates=dateRange(cellText(ws.getCell(3,c)),Number(year));for(let j=0;j<5;j++)if(cellText(ws.getCell(4,c+j)).toUpperCase()!==BOARDS[j])throw Error('En-têtes de pension incorrects colonne '+(c+j));periods.push({c,dates})}
  const secondary=wb.getWorksheet('NON REMBOURSABLE');
@@ -103,4 +104,19 @@ export async function exportRates(hotel,rows,year=new Date().getFullYear(),promo
  review.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF123E48'}};
  const buffer=await wb.xlsx.writeBuffer();const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  const a=document.createElement('a');a.href=url;a.download=`NATSTAY_tarifs_${hotel.replace(/[^a-z0-9]/gi,'_')}_${year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+export async function downloadBaseRatesV132(rows=[]){
+ const wb=new ExcelJS.Workbook();wb.creator='NATSTAY';const ws=wb.addWorksheet('Tarifs RO');
+ ws.columns=[{header:'Chambre',width:24},{header:'Du (AAAA-MM-JJ)',width:23},{header:'Au (AAAA-MM-JJ)',width:23},{header:'Remboursable EUR / nuit',width:30},{header:'Non remboursable EUR / nuit',width:34}];
+ ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF082E38'}};ws.views=[{state:'frozen',ySplit:1}];
+ for(const row of rows.filter(r=>r.board==='RO'))ws.addRow([row.room_name,row.date_start,row.date_end,row.refundable_price??null,row.nonrefundable_price??null]);
+ if(!rows.length)for(const r of DEFAULT_ROOMS)ws.addRow([r.name,null,null,null,null]);
+ const guide=wb.addWorksheet('Guide');guide.addRow(['NATSTAY V13.2 — Hébergement seul']);guide.addRow(['Une ligne par chambre et période. Dates incluses, sans chevauchement.']);guide.addRow(['Montants nets EUR par chambre / nuit. Cellules vides = variante indisponible.']);guide.addRow(['Pensions et promotions : configuration dans la fiche hôtel.']);guide.getColumn(1).width=95;
+ const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download='NATSTAY_tarifs_RO_V13.2.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+export function parseBaseRatesV132(ws){
+ const rates=[],keys=new Set();const date=(v)=>{if(v instanceof Date)return v.toISOString().slice(0,10);const s=String(v??'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||new Date(s).toISOString().slice(0,10)!==s)throw Error('Date invalide : '+s);return s};const price=v=>{if(v==null||v==='')return null;const n=Number(String(v).replace(',','.'));if(!Number.isFinite(n)||n<0||n>100000)throw Error('Prix invalide');return n};
+ ws.eachRow((row,i)=>{if(i===1)return;const refundable_price=price(row.getCell(4).value),nonrefundable_price=price(row.getCell(5).value);if(refundable_price===null&&nonrefundable_price===null)return;const room_name=cellText(row.getCell(1)).toUpperCase(),date_start=date(row.getCell(2).value),date_end=date(row.getCell(3).value);if(!room_name||date_start>date_end)throw Error('Ligne invalide : '+i);const key=[room_name,date_start,date_end].join('|');if(keys.has(key)||rates.some(r=>r.room_name===room_name&&r.date_start<=date_end&&r.date_end>=date_start))throw Error('Périodes chevauchantes : '+room_name);keys.add(key);rates.push({room_name,board:'RO',date_start,date_end,refundable_price,nonrefundable_price,net_price:refundable_price??nonrefundable_price})});
+ if(!rates.length||rates.length>2000)throw Error('Aucun prix ou trop de lignes (maximum 2000).');return {rates,promotions:[],periods:[],rooms:[...new Set(rates.map(x=>x.room_name))]};
 }

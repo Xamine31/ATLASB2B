@@ -19,7 +19,7 @@ const sql=read('supabase/migration_v12_8_natstay.sql');
 for(const s of ['natstay_publish_own_hotel','dmc_id IS NULL AND public.is_admin()','guard_hotel_ownership_v10_5','natstay_booking_invoices','natstay_ensure_invoice','natstay_booking_document_data','billing_address_v12_8','ENABLE ROW LEVEL SECURITY','GRANT EXECUTE ON FUNCTION public.natstay_set_agency_billing_address'])assert(sql.includes(s),'SQL '+s);
 const vp=read('src/VoucherPanel.jsx'),mailer=read('supabase/functions/dispatch-voucher/index.ts');
 assert(vp.includes("create('voucher')")&&vp.includes("create('invoice')")&&vp.includes('natstay_booking_document_data'));
-assert(mailer.includes("rpc('natstay_ensure_invoice'")&&mailer.includes('attachments})')&&mailer.includes('NATSTAY_facture_')&&mailer.includes('NATSTAY_voucher_'));
+assert(mailer.includes("rpc('natstay_ensure_invoice'")&&mailer.includes('attachments:entitled?attachments:[attachments[0]]')&&mailer.includes('NATSTAY_facture_')&&mailer.includes('NATSTAY_voucher_'));
 assert(mailer.includes(".eq('role','admin')")&&mailer.includes(".eq('dmc_id',hotelOwner.dmc_id)"));
 assert((read('src/main.jsx').includes("'natstay-brand.webp'")||read('src/main.jsx').includes("'./natstay-brand.webp'"))&&read('index.html').includes('<title>NATSTAY'));
 for(const f of ['public/natstay-brand.webp','public/natstay-brand.png','public/favicon.ico','public/modele_tarifs_natstay.xlsx','public/NATSTAY_disponibilites_V12.xlsx'])assert(fs.statSync(f).size>(f.endsWith('.ico')?1000:5000),f);
